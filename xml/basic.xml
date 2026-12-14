@@ -1,0 +1,27 @@
+<vbox style="padding: 12px; spacing: 10px;">
+  <label text="Basic widgets" style="font-size: 16px"/>
+  <hbox style="spacing: 10px">
+    <button text="Button"/>
+    <button text="Toggle" toggle="true"/>
+    <button text="Disabled" disabled="true"/>
+  </hbox>
+  <hbox style="spacing: 14px">
+    <checkbox text="Check me"/>
+    <checkbox text="Checked" selected="true"/>
+    <switch/>
+    <switch selected="true"/>
+  </hbox>
+  <hbox style="spacing: 14px">
+    <optionbox text="One" componentGroup="g1" selected="true"/>
+    <optionbox text="Two" componentGroup="g1"/>
+    <optionbox text="Three" componentGroup="g1"/>
+  </hbox>
+  <hslider width="220" min="0" max="100" pos="35"/>
+  <hprogress width="220" pos="60"/>
+  <hbox style="spacing: 14px">
+    <vslider height="80" min="0" max="100" pos="70"/>
+    <vprogress height="80" pos="40"/>
+    <hrule width="60"/>
+  </hbox>
+  <numberstepper pos="5" min="0" max="10"/>
+</vbox>

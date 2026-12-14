@@ -1,0 +1,4 @@
+<tabview width="350" height="90">
+  <vbox text="Tab One" style="padding: 8px"><label text="Content of tab one"/></vbox>
+  <vbox text="Tab Two" style="padding: 8px"><label text="Content of tab two"/></vbox>
+</tabview>

@@ -1,0 +1,23 @@
+{
+ "view0": {
+  "cpu_norm": 2.76,
+  "rss_mb": 196
+ },
+ "view32": {
+  "cpu_norm": 2.81,
+  "rss_mb": 198
+ },
+ "view41": {
+  "cpu_norm": 2.58,
+  "rss_mb": 198
+ },
+ "render_buttons": {
+  "norm": 0.021
+ },
+ "render_listviews": {
+  "norm": 0.019
+ },
+ "render_tableviews": {
+  "norm": 0.032
+ }
+}

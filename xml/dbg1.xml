@@ -1,0 +1,6 @@
+<vbox>
+  <checkbox text="Checked" selected="true"/>
+  <switch selected="true"/>
+  <hslider width="220" min="0" max="100" pos="35"/>
+  <hprogress width="220" pos="60"/>
+</vbox>

@@ -1,0 +1,11 @@
+<hbox padding="8" style="spacing:12px;">
+  <vbox style="spacing:8px;">
+    <listview id="lv" width="200" height="100"><data><item text="Item 0"/><item text="Item 1"/><item text="Item 2"/><item text="Item 3"/><item text="Item 4"/><item text="Item 5"/><item text="Item 6"/><item text="Item 7"/><item text="Item 8"/><item text="Item 9"/><item text="Item 10"/><item text="Item 11"/></data></listview>
+    <textarea id="ta" width="200" height="80" text="line one"/>
+    <label id="status" text="status"/>
+  </vbox>
+  <tableview id="tv" width="260" height="140" selectionMode="one-item">
+    <header><column id="name" text="Name" width="130"/><column id="age" text="Age" width="70"/></header>
+    <data><item name="Ann" age="31"/><item name="Bob" age="27"/><item name="Cyd" age="45"/><item name="Dee" age="52"/><item name="Eli" age="19"/><item name="Fay" age="38"/><item name="Gus" age="60"/><item name="Hal" age="23"/></data>
+  </tableview>
+</hbox>

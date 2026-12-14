@@ -1,0 +1,4 @@
+<accordion width="170" height="110">
+  <vbox text="Section 1"><label text="Accordion body 1"/></vbox>
+  <vbox text="Section 2"><label text="Accordion body 2"/></vbox>
+</accordion>

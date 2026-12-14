@@ -1,0 +1,8 @@
+nimcache/
+deps/
+web/
+*.exe
+*.o
+/explorer
+/tmp/
+node_modules/

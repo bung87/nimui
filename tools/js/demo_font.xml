@@ -1,0 +1,5 @@
+<vbox padding="12" style="spacing:8px;">
+  <label text="Default font (Arial family)" style="font-size:20px;"/>
+  <label text="Web font via FontFace (DejaVu Serif)" style="font-name:fonts/webserif.ttf;font-size:20px;"/>
+  <button text="Button in web font" style="font-name:fonts/webserif.ttf;"/>
+</vbox>

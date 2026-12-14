@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<vbox style="padding:10px;">
+    <section-header text="Default Progressbars" />
+    
+    <hbox>
+        <vbox>
+            <progress pos="0" />
+            <progress pos="25" />
+            <progress pos="50" />
+            <progress pos="75" />
+            <progress pos="100" />
+            <progress indeterminate="true" />
+            <progress pos="50" disabled="true" />
+        </vbox>    
+        
+        <progress pos="0" direction="vertical" />
+        <progress pos="25" direction="vertical" />
+        <progress pos="50" direction="vertical" />
+        <progress pos="75" direction="vertical" />
+        <progress pos="100" direction="vertical" />
+        <progress indeterminate="true" direction="vertical" />
+        <progress pos="50" direction="vertical" disabled="true" />
+    </hbox>    
+</vbox>

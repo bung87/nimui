@@ -1,0 +1,3 @@
+<listview width="170" height="110" selectedIndex="1">
+  <data><item text="First item"/><item text="Second item"/><item text="Third item"/><item text="Fourth item"/></data>
+</listview>

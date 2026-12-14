@@ -1,0 +1,13 @@
+<vbox style="padding: 10px; spacing: 10px;">
+  <tabview width="350" height="90">
+    <vbox text="Tab One" style="padding: 8px"><label text="Content of tab one"/><checkbox text="Option"/></vbox>
+    <vbox text="Tab Two" style="padding: 8px"><label text="Content of tab two"/></vbox>
+  </tabview>
+  <hbox style="spacing: 14px">
+    <frame text="Frame" width="160" height="70"><label text="Inside frame"/></frame>
+    <accordion width="170" height="110">
+      <vbox text="Section 1"><label text="Accordion body 1"/></vbox>
+      <vbox text="Section 2"><label text="Accordion body 2"/></vbox>
+    </accordion>
+  </hbox>
+</vbox>

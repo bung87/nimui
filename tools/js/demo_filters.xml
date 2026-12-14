@@ -1,0 +1,13 @@
+<hbox padding="14" style="spacing:16px;">
+  <vbox style="spacing:14px;">
+    <button text="drop-shadow" style="filter: drop-shadow(4, 45, #000000, 0.5, 6, 6, 1, false);"/>
+    <button text="box-shadow" style="filter: box-shadow(2, 3, #3366cc, 0.8, 6, 1, false);"/>
+    <button text="outline" style="filter: outline(#cc3333, 2);"/>
+  </vbox>
+  <vbox style="spacing:14px;">
+    <label text="blur 1.5px" style="filter: blur(1.5);"/>
+    <label text="grayscale" style="color:#cc2222;font-size:16px;filter: grayscale(1);"/>
+    <label text="hue-rotate 120" style="color:#cc2222;font-size:16px;filter: hue-rotate(120);"/>
+    <label text="invert" style="color:#cc2222;font-size:16px;filter: invert(1);"/>
+  </vbox>
+</hbox>

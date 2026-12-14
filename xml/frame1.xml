@@ -1,0 +1,5 @@
+<hbox style="padding: 10px; spacing: 14px;">
+  <frame text="Frame title" width="160" height="70"><label text="Inside frame"/></frame>
+  <frame text="Collapsible" collapsible="true"><vbox><label text="Line one"/><label text="Line two"/></vbox></frame>
+  <frame text="Collapsed" collapsed="true"><label text="hidden body"/></frame>
+</hbox>

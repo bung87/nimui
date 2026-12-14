@@ -1,0 +1,7 @@
+<hbox>
+  <scrollview width="170" height="110" contentWidth="300">
+    <vbox style="spacing: 4px">
+      <label text="Scrollable line 1"/> <label text="Scrollable line 2"/> <label text="Scrollable line 3"/>
+    </vbox>
+  </scrollview>
+</hbox>

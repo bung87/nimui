@@ -1,0 +1,6 @@
+<vbox>
+  <button text="Disabled" disabled="true"/>
+  <vslider height="80" min="0" max="100" pos="70"/>
+  <hrule width="60"/>
+  <numberstepper pos="5" min="0" max="10"/>
+</vbox>

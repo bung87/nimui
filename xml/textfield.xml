@@ -1,0 +1,8 @@
+<vbox style="padding: 12px; spacing: 10px;">
+  <label text="TextField tests"/>
+  <textfield text="Hello world" width="200"/>
+  <textfield placeholder="Placeholder..." width="200"/>
+  <textfield text="secret" password="true" width="200"/>
+  <textfield text="disabled" disabled="true" width="200"/>
+  <textfield text="auto width"/>
+</vbox>

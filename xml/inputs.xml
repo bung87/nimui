@@ -1,0 +1,6 @@
+<vbox style="padding: 12px; spacing: 10px;">
+  <numberstepper pos="5" min="0" max="10"/>
+  <textarea width="220" height="90" text="Line one&#10;Line two is a bit longer so it wraps around the edge of the area"/>
+  <textarea width="220" height="60" placeholder="empty area"/>
+  <dropdown width="140" text="Select"/>
+</vbox>

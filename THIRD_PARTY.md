@@ -1,0 +1,47 @@
+# Third-party notices
+
+nimui is a **port of [HaxeUI](https://github.com/haxeui)** to Nim. The toolkit logic, the component set, the
+XML/CSS vocabulary and the default/dark theme (CSS + images in `assets/haxeui-core/`) come from HaxeUI and are
+used under its MIT license. The reference sources (haxeui-core, haxeui-kha, haxeui-html5, component-explorer) are
+**not** included in this repository.
+
+## HaxeUI (haxeui-core) — MIT
+
+```
+Copyright (c) 2020 Ian Harrigan.
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
+## Libraries (not vendored; fetched by `tools/setup_deps.sh`)
+
+| Library | License | Used for |
+|---|---|---|
+| [Pixie](https://github.com/treeform/pixie) 6.1.0 and its stack (vmath, chroma, bumpy, flatty, zippy, crunchy, nimsimd) | MIT | CPU rasteriser of the native backend |
+| [SDL3](https://libsdl.org) (loaded at runtime, not bundled) | zlib | window, input, presenting frames |
+
+## Assets — please review before redistributing
+
+- `assets/haxeui-core/…` — theme images from haxeui-core (MIT, above).
+- `assets/styles/default/arial.ttf` — Arial is a proprietary Microsoft font that was shipped with the upstream
+  theme. **It is not covered by this project's MIT license**; replace it with a freely licensed font if you
+  redistribute binaries.
+- `examples/explorer/assets/` — icons, images and fonts taken from HaxeUI's component-explorer sample (the upstream
+  repository has no separate license file) plus Roboto (Apache-2.0). Used here only by the demo application.
