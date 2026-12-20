@@ -1,9 +1,9 @@
 ## Port of CanvasAsIconsView: components (canvases) used as button icons, as CSS `lookup()` icons and as item renderer images.
-import ../../../src/ui/containers/[list_view, table_view, tree_view]
-import ../../../src/ui/components/[button, canvas]
-import ../../../src/ui/styles/style_lookup_map
-import ../../../src/ui/data/data_source
-from ../../../src/ui/util/color as ucolor import nil
+import ../../../src/nimui/containers/[list_view, table_view, tree_view]
+import ../../../src/nimui/components/[button, canvas]
+import ../../../src/nimui/styles/style_lookup_map
+import ../../../src/nimui/data/data_source
+from ../../../src/nimui/util/color as ucolor import nil
 import ../view_registry
 import ../custom
 import ./util

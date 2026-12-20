@@ -1,17 +1,17 @@
 ## Ports of DialogsView, WindowsView, WindowsMultipleManagersView and the windows in src/windows/*.hx.
 import std/[strutils, options]
-import ../../../src/ui/containers/dialogs/dialog
-import ../../../src/ui/containers/dialogs/dialog_button
-import ../../../src/ui/containers/dialogs/collapsible_dialog
-import ../../../src/ui/containers/windows/window
-import ../../../src/ui/containers/windows/window_list
-import ../../../src/ui/containers/box
-import ../../../src/ui/containers/vbox
-import ../../../src/ui/animation/animation_tools
-import ../../../src/ui/notifications/notification_manager
-import ../../../src/ui/notifications/notification_data
-import ../../../src/ui/notifications/notification_type
-import ../../../src/ui/runtime_component_builder
+import ../../../src/nimui/containers/dialogs/dialog
+import ../../../src/nimui/containers/dialogs/dialog_button
+import ../../../src/nimui/containers/dialogs/collapsible_dialog
+import ../../../src/nimui/containers/windows/window
+import ../../../src/nimui/containers/windows/window_list
+import ../../../src/nimui/containers/box
+import ../../../src/nimui/containers/vbox
+import ../../../src/nimui/animation/animation_tools
+import ../../../src/nimui/notifications/notification_manager
+import ../../../src/nimui/notifications/notification_data
+import ../../../src/nimui/notifications/notification_type
+import ../../../src/nimui/runtime_component_builder
 import ../runtime_hooks
 import ../data
 import ../logger

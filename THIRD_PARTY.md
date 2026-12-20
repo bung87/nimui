@@ -40,8 +40,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ## Assets — please review before redistributing
 
 - `assets/haxeui-core/…` — theme images from haxeui-core (MIT, above).
-- `assets/styles/default/arial.ttf` — Arial is a proprietary Microsoft font that was shipped with the upstream
-  theme. **It is not covered by this project's MIT license**; replace it with a freely licensed font if you
-  redistribute binaries.
+- `assets/styles/default/Roboto-Regular.ttf`, `Roboto-Bold.ttf` — Roboto, © The Roboto Project Authors, SIL Open Font License 1.1
+  (`assets/styles/default/Roboto-OFL.txt`). Static instances of the Google Fonts variable Roboto, subset (hinting removed).
 - `examples/explorer/assets/` — icons, images and fonts taken from HaxeUI's component-explorer sample (the upstream
-  repository has no separate license file) plus Roboto (Apache-2.0). Used here only by the demo application.
+  repository has no separate license file) (the explorer no longer ships its own Roboto copy). Used here only by the demo application.

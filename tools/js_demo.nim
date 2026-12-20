@@ -1,10 +1,10 @@
 ## Browser demo for the DOM backend:  nim js -d:release -o:web/demo.js tools/js_demo.nim
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/runtime_component_builder
-import ../src/ui/backend/toolkit_init
-import ../src/ui/backend/app_impl
-import ../src/ui/tooltips/tooltip_manager
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/runtime_component_builder
+import ../src/nimui/backend/toolkit_init
+import ../src/nimui/backend/app_impl
+import ../src/nimui/tooltips/tooltip_manager
 
 const ui = """
 <vbox padding="12" style="spacing:10px;">

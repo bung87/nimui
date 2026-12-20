@@ -1,15 +1,15 @@
 ## LocaleManager: placeholders, parameters, plural blocks, language switching, events
 import std/[options, strutils, tables]
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/runtime_component_builder
-import ../src/ui/components/label
-import ../src/ui/components/button
-import ../src/ui/locale/locale_manager
-import ../src/ui/locale/locale_event
-import ../src/ui/events/ui_event
-import ../src/ui/backend/toolkit_init
-import ../src/ui/backend/screen_impl
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/runtime_component_builder
+import ../src/nimui/components/label
+import ../src/nimui/components/button
+import ../src/nimui/locale/locale_manager
+import ../src/nimui/locale/locale_event
+import ../src/nimui/events/ui_event
+import ../src/nimui/backend/toolkit_init
+import ../src/nimui/backend/screen_impl
 var failures = 0
 proc check(n: string, ok: bool, info = "") =
   if not ok: inc failures; echo "FAIL  ", n, "  ", info

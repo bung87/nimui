@@ -1,13 +1,13 @@
 import pixie
-import ../src/ui/toolkit
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/components/label
-import ../src/ui/styles/composite_style_sheet
-import ../src/ui/styles/style
-import ../src/ui/validation/invalidation_flags
-import ../src/ui/backend/toolkit_init
-import ../src/ui/backend/component_impl
+import ../src/nimui/toolkit
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/components/label
+import ../src/nimui/styles/composite_style_sheet
+import ../src/nimui/styles/style
+import ../src/nimui/validation/invalidation_flags
+import ../src/nimui/backend/toolkit_init
+import ../src/nimui/backend/component_impl
 
 applyCurrentTheme()
 let img = newImage(300, 100)

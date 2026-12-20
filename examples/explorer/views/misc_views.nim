@@ -1,26 +1,26 @@
 ## Ports of NotificationsView, NotificationActionEventsView, MenusView, TooltipsView, SidebarsView,
 ## ScrollViewsEmptyContentsView.
 import std/[random, strutils, options]
-import ../../../src/ui/core/screen
-import ../../../src/ui/containers/menus/menu
-import ../../../src/ui/containers/side_bar
-import ../../../src/ui/containers/box
-import ../../../src/ui/containers/scroll_view
-import ../../../src/ui/containers/list_view
-import ../../../src/ui/containers/tree_view
-import ../../../src/ui/containers/tree_view_node
-import ../../../src/ui/containers/table_view
-import ../../../src/ui/components/image
-import ../../../src/ui/components/check_box
-import ../../../src/ui/components/option_box
-import ../../../src/ui/data/data_source
-import ../../../src/ui/notifications/notification_manager
-import ../../../src/ui/notifications/notification_data
-import ../../../src/ui/notifications/notification_type
-import ../../../src/ui/events/notification_event
-import ../../../src/ui/tooltips/tooltip_manager
-import ../../../src/ui/tooltips/tooltip_options
-import ../../../src/ui/runtime_component_builder
+import ../../../src/nimui/core/screen
+import ../../../src/nimui/containers/menus/menu
+import ../../../src/nimui/containers/side_bar
+import ../../../src/nimui/containers/box
+import ../../../src/nimui/containers/scroll_view
+import ../../../src/nimui/containers/list_view
+import ../../../src/nimui/containers/tree_view
+import ../../../src/nimui/containers/tree_view_node
+import ../../../src/nimui/containers/table_view
+import ../../../src/nimui/components/image
+import ../../../src/nimui/components/check_box
+import ../../../src/nimui/components/option_box
+import ../../../src/nimui/data/data_source
+import ../../../src/nimui/notifications/notification_manager
+import ../../../src/nimui/notifications/notification_data
+import ../../../src/nimui/notifications/notification_type
+import ../../../src/nimui/events/notification_event
+import ../../../src/nimui/tooltips/tooltip_manager
+import ../../../src/nimui/tooltips/tooltip_options
+import ../../../src/nimui/runtime_component_builder
 import ../view_registry
 import ./util
 

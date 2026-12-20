@@ -1,28 +1,28 @@
 import std/[strutils, options]
 import pixie except Image
-import ../src/sdl3 except Window, WindowEvent
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/runtime_component_builder
-import ../src/ui/backend/app_impl
-import ../src/ui/backend/input_impl
-import ../src/ui/backend/component_impl
-import ../src/ui/backend/dialog_base
-import ../src/ui/containers/dialogs/message_box
-import ../src/ui/containers/dialogs/dialog
-import ../src/ui/containers/dialogs/dialog_button
-import ../src/ui/containers/dialogs/collapsible_dialog
-import ../src/ui/containers/dialogs/open_file_dialog
-import ../src/ui/containers/dialogs/save_file_dialog
-import ../src/ui/containers/dialogs/open_folder_dialog
-import ../src/ui/containers/dialogs/file_dialog_types
-import ../src/ui/containers/dialogs/dialogs
-import ../src/ui/backend/file_dialog_hooks
-import ../src/ui/components/image
+import ../src/nimui/sdl3 except Window, WindowEvent
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/runtime_component_builder
+import ../src/nimui/backend/app_impl
+import ../src/nimui/backend/input_impl
+import ../src/nimui/backend/component_impl
+import ../src/nimui/backend/dialog_base
+import ../src/nimui/containers/dialogs/message_box
+import ../src/nimui/containers/dialogs/dialog
+import ../src/nimui/containers/dialogs/dialog_button
+import ../src/nimui/containers/dialogs/collapsible_dialog
+import ../src/nimui/containers/dialogs/open_file_dialog
+import ../src/nimui/containers/dialogs/save_file_dialog
+import ../src/nimui/containers/dialogs/open_folder_dialog
+import ../src/nimui/containers/dialogs/file_dialog_types
+import ../src/nimui/containers/dialogs/dialogs
+import ../src/nimui/backend/file_dialog_hooks
+import ../src/nimui/components/image
 import std/os except FileInfo
-import ../src/ui/components/label
-import ../src/ui/components/button
-import ../src/ui/events/ui_event
+import ../src/nimui/components/label
+import ../src/nimui/components/button
+import ../src/nimui/events/ui_event
 
 proc injectMotion(x, y: float) =
   var e: sdl3.Event

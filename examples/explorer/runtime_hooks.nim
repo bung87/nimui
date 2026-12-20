@@ -1,6 +1,6 @@
 ## Lets ported views load other embedded XML resources (the Haxe code uses `new SomeView()` with @:build XML).
-import ../../src/ui/core/component
-import ../../src/ui/runtime_component_builder
+import ../../src/nimui/core/component
+import ../../src/nimui/runtime_component_builder
 import ./data
 
 proc fromXmlResource*(path: string): Component =

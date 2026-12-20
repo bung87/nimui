@@ -1,20 +1,20 @@
 ## Ports of ListViewComponentEventsView, DragManagerView, AnimatedDotsView, TodosView, BoxDataSourcesView.
 import std/[random, strutils, options, algorithm]
-import ../../../src/ui/containers/list_view
-import ../../../src/ui/containers/box
-import ../../../src/ui/containers/button_bar
-import ../../../src/ui/components/check_box
-import ../../../src/ui/components/option_box
-import ../../../src/ui/components/drop_down
-import ../../../src/ui/components/text_field
-import ../../../src/ui/dragdrop/drag_manager
-import ../../../src/ui/dragdrop/drag_options
-import ../../../src/ui/events/item_event
-import ../../../src/ui/events/keyboard_event
-import ../../../src/ui/geom/rectangle
-import ../../../src/ui/data/data_source
-import ../../../src/ui/data/array_data_source
-import ../../../src/ui/constants/sort_direction
+import ../../../src/nimui/containers/list_view
+import ../../../src/nimui/containers/box
+import ../../../src/nimui/containers/button_bar
+import ../../../src/nimui/components/check_box
+import ../../../src/nimui/components/option_box
+import ../../../src/nimui/components/drop_down
+import ../../../src/nimui/components/text_field
+import ../../../src/nimui/dragdrop/drag_manager
+import ../../../src/nimui/dragdrop/drag_options
+import ../../../src/nimui/events/item_event
+import ../../../src/nimui/events/keyboard_event
+import ../../../src/nimui/geom/rectangle
+import ../../../src/nimui/data/data_source
+import ../../../src/nimui/data/array_data_source
+import ../../../src/nimui/constants/sort_direction
 import ../view_registry
 import ./util
 

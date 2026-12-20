@@ -1,53 +1,53 @@
 import std/[strutils, options]
 import pixie
-import ../src/sdl3
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/runtime_component_builder
-import ../src/ui/components/text_field
-import ../src/ui/components/number_stepper
-import ../src/ui/components/text_area
-import ../src/ui/components/button
-import ../src/ui/containers/horizontal_button_bar
-import ../src/ui/components/stepper
-import ../src/ui/components/option_stepper
-import ../src/ui/containers/horizontal_splitter
-import ../src/ui/containers/tree_view
-import ../src/ui/containers/collapsible
-import ../src/ui/components/drop_down
-import ../src/ui/containers/properties/property_grid
-import ../src/ui/containers/properties/property
-import ../src/ui/containers/properties/property_group
-import ../src/ui/components/text_field
-import ../src/ui/components/check_box
-import ../src/ui/components/number_stepper
-import ../src/ui/components/button
-import ../src/ui/containers/list_view
-import ../src/ui/containers/collapsible
-import ../src/ui/components/drop_down
-import ../src/ui/components/color_picker
-import ../src/ui/components/calendar
-import ../src/ui/components/date_helpers
-import ../src/ui/components/text_field
-import ../src/ui/containers/calendar_view
-import ../src/ui/containers/side_bar
-import ../src/ui/containers/box
-import ../src/ui/components/label
-import ../src/ui/util/color except fromString
-from ../src/ui/util/color import nil
-import ../src/ui/containers/list_view
-import ../src/ui/containers/collapsible
-import ../src/ui/components/drop_down
-import ../src/ui/util/variant
-import ../src/ui/events/ui_event
+import ../src/nimui/sdl3
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/runtime_component_builder
+import ../src/nimui/components/text_field
+import ../src/nimui/components/number_stepper
+import ../src/nimui/components/text_area
+import ../src/nimui/components/button
+import ../src/nimui/containers/horizontal_button_bar
+import ../src/nimui/components/stepper
+import ../src/nimui/components/option_stepper
+import ../src/nimui/containers/horizontal_splitter
+import ../src/nimui/containers/tree_view
+import ../src/nimui/containers/collapsible
+import ../src/nimui/components/drop_down
+import ../src/nimui/containers/properties/property_grid
+import ../src/nimui/containers/properties/property
+import ../src/nimui/containers/properties/property_group
+import ../src/nimui/components/text_field
+import ../src/nimui/components/check_box
+import ../src/nimui/components/number_stepper
+import ../src/nimui/components/button
+import ../src/nimui/containers/list_view
+import ../src/nimui/containers/collapsible
+import ../src/nimui/components/drop_down
+import ../src/nimui/components/color_picker
+import ../src/nimui/components/calendar
+import ../src/nimui/components/date_helpers
+import ../src/nimui/components/text_field
+import ../src/nimui/containers/calendar_view
+import ../src/nimui/containers/side_bar
+import ../src/nimui/containers/box
+import ../src/nimui/components/label
+import ../src/nimui/util/color except fromString
+from ../src/nimui/util/color import nil
+import ../src/nimui/containers/list_view
+import ../src/nimui/containers/collapsible
+import ../src/nimui/components/drop_down
+import ../src/nimui/util/variant
+import ../src/nimui/events/ui_event
 import std/[sequtils, strutils]
-import ../src/ui/data/data_source
-import ../src/ui/backend/app_impl
-import ../src/ui/backend/input_impl
-import ../src/ui/backend/component_impl
-import ../src/ui/events/ui_event
+import ../src/nimui/data/data_source
+import ../src/nimui/backend/app_impl
+import ../src/nimui/backend/input_impl
+import ../src/nimui/backend/component_impl
+import ../src/nimui/events/ui_event
 import std/[sequtils, strutils]
-import ../src/ui/data/data_source
+import ../src/nimui/data/data_source
 
 var keep: seq[string]
 proc injectMotion(x, y: float) =

@@ -1,7 +1,7 @@
 # nimui backends
 
 nimui separates **toolkit logic** (components, layout, styling, events, validation — everything under
-`src/ui` except `backend/`) from **backends** (how pixels reach a screen and how input comes in).
+`src/nimui` except `backend/`) from **backends** (how pixels reach a screen and how input comes in).
 A backend is chosen at compile time; the same application source builds for every backend.
 
 A backend is a **pairing of a platform and a renderer**, both chosen at compile time:
@@ -18,7 +18,7 @@ pairs fail with a clear message). A raster renderer (`rasterOutput = true`) can 
 ## Layout
 
 ```
-src/ui/backend/
+src/nimui/backend/
   backend_select.nim     platformName / rendererName / rendererDom (+ validation of the names)
   <module>.nim           selector shims; core and apps import these, never the directories below
   platform/sdl/          app_impl.nim   (SDL3 window, events, present, cursors, clipboard, dialogs)
@@ -70,7 +70,7 @@ Everything else (input hit-testing/dispatch, timers, validation, focus, animatio
   (the same semantics as the Kha scissor).
 
 Text metrics deliberately follow Kha (font "size" = ascent+descent in pixels), so both backends produce the
-same layout; the DOM backend maps that to CSS `font-size = size * 2048 / (ascent+descent)` (Arial metrics).
+same layout; the DOM backend maps that to CSS `font-size = size * 2048 / (ascent+descent)` (Roboto metrics: ascent 1900, descent 500 of 2048).
 
 ## Building for the browser
 
@@ -84,9 +84,11 @@ node tools/js/run.js file://$PWD/web/index.html shot.png 800 600   # screenshot 
 * **Images** are served as files (`<page dir>/assets/...`, override with `window.nimuiAssetBase`). Only the pixel size of
   every theme PNG is embedded (read from the file header at compile time), so image info stays synchronous like on
   native. Use `-d:nimuiEmbedImages` to inline the bytes instead (blob URLs). CSS/properties/xml resources are always embedded.
-* **Fonts** are browser fonts. A font resource id maps to a CSS family (`arial*` -> Arial/Helvetica/Liberation Sans...),
-  bold/italic come from the style (`font-bold`, `font-weight`, `font-italic`) and are real faces, unlike the pixie backend
-  which only has `arial.ttf`.
+* **Fonts**: the default theme font is Roboto (SIL OFL 1.1, `assets/styles/default/Roboto-Regular.ttf` and `Roboto-Bold.ttf`).
+  Native loads the files; the DOM backend registers them as web fonts (family `Roboto`, weights 400/700). A font resource id
+  maps to a CSS family (`roboto*` -> Roboto, `arial*` -> Arial/Helvetica/Liberation Sans, `mono*` -> Consolas/DejaVu Sans Mono...).
+  **Bold**: a `...-Regular.ttf` font resource automatically loads its `...-Bold.ttf` sibling (both backends); `font-bold` /
+  `font-weight >= 600` select it. Italic is a real face only in the browser (no italic file is bundled for pixie).
 * **Text input** is a native `<input>`/`<textarea>` (IME, selection, clipboard, mobile keyboards). It is the only element
   with `pointer-events:auto`.
 * **Custom UI from the page**: `window.nimuiXml` (see `tools/js_demo.nim`) lets a page provide the XML; the test harness uses it.

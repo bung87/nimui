@@ -1,13 +1,13 @@
 ## css functions (lookup, rgb, min/max, lighten) are registered and used when styles are applied
 import std/options
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/components/[button, image, canvas]
-import ../src/ui/styles/style_lookup_map
-import ../src/ui/util/variant
-import ../src/ui/runtime_component_builder
-import ../src/ui/backend/toolkit_init
-import ../src/ui/backend/screen_impl
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/components/[button, image, canvas]
+import ../src/nimui/styles/style_lookup_map
+import ../src/nimui/util/variant
+import ../src/nimui/runtime_component_builder
+import ../src/nimui/backend/toolkit_init
+import ../src/nimui/backend/screen_impl
 applyCurrentTheme()
 var failures = 0
 proc check(name: string, ok: bool) =

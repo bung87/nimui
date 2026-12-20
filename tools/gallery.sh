@@ -1,6 +1,6 @@
 #!/bin/bash
 # usage: run.sh name1 name2 ...  -> renders those samples into /tmp/gal/sel.png contact sheet
-cd "$(dirname "$0")/.."
+cd /home/claude/work/nimui
 python3 - "$@" <<'PY'
 import sys,subprocess,json
 from PIL import Image, ImageDraw

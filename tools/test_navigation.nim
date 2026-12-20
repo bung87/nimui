@@ -1,16 +1,16 @@
 ## NavigationManager: routes, path/query params, error + initial route, view preservation, containers, events
 import std/[options, strutils, tables]
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/core/interfaces
-import ../src/ui/containers/box
-import ../src/ui/navigation/navigation_manager as nav
-import ../src/ui/navigation/route_details
-import ../src/ui/events/navigation_event
-import ../src/ui/util/variant
-import ../src/ui/runtime_component_builder
-import ../src/ui/backend/toolkit_init
-import ../src/ui/backend/screen_impl
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/core/interfaces
+import ../src/nimui/containers/box
+import ../src/nimui/navigation/navigation_manager as nav
+import ../src/nimui/navigation/route_details
+import ../src/nimui/events/navigation_event
+import ../src/nimui/util/variant
+import ../src/nimui/runtime_component_builder
+import ../src/nimui/backend/toolkit_init
+import ../src/nimui/backend/screen_impl
 var failures = 0
 proc check(n: string, ok: bool, info = "") =
   if not ok: inc failures; echo "FAIL  ", n, "  ", info

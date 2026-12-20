@@ -1,13 +1,13 @@
 ## HorizontalGridLayout: render + geometry checks (3 rows, column-major fill)
 import std/[os, options, strutils]
 import pixie
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/containers/box
-import ../src/ui/components/button
-import ../src/ui/layouts/horizontal_grid_layout
-import ../src/ui/backend/toolkit_init
-import ../src/ui/backend/screen_impl
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/containers/box
+import ../src/nimui/components/button
+import ../src/nimui/layouts/horizontal_grid_layout
+import ../src/nimui/backend/toolkit_init
+import ../src/nimui/backend/screen_impl
 
 var failures = 0
 proc check(n: string, ok: bool, info = "") =
@@ -54,7 +54,7 @@ g.invalidateComponentLayout(); settle(); settle()
 check "rows=1 is a single row", btns[0].top == btns[8].top
 check "rows=1 left-to-right", btns[1].left > btns[0].left and btns[8].left > btns[7].left
 # <hgrid rows="2"> tag (nimui extension)
-import ../src/ui/runtime_component_builder
+import ../src/nimui/runtime_component_builder
 let hg = fromString("<hgrid rows=\"2\" style=\"spacing:6px\"><button id=\"p\" text=\"1\"/><button id=\"q\" text=\"2\"/><button id=\"r\" text=\"3\"/></hgrid>")
 discard scr.addComponent(hg)
 for _ in 0 ..< 3: settle()

@@ -1,18 +1,18 @@
 ## inline scripts: onchange/onclick handlers, <script> functions, ${...} bindings, dynamic properties
 import std/[options, strutils]
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/events/ui_event
-import ../src/ui/events/mouse_event
-import ../src/ui/runtime_component_builder
-import ../src/ui/backend/toolkit_init
-import ../src/ui/backend/screen_impl
-import ../src/ui/components/slider
-import ../src/ui/components/label
-import ../src/ui/components/button
-import ../src/ui/components/check_box
-import ../src/ui/scripting/script_runtime
-import ../src/ui/util/variant
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/events/ui_event
+import ../src/nimui/events/mouse_event
+import ../src/nimui/runtime_component_builder
+import ../src/nimui/backend/toolkit_init
+import ../src/nimui/backend/screen_impl
+import ../src/nimui/components/slider
+import ../src/nimui/components/label
+import ../src/nimui/components/button
+import ../src/nimui/components/check_box
+import ../src/nimui/scripting/script_runtime
+import ../src/nimui/util/variant
 applyCurrentTheme()
 let scr = screen.instance()
 scr.width = 500; scr.height = 400

@@ -1,17 +1,17 @@
 ## Ports of SimplePaintView, FiltersView and AppIconView (title only).
 import std/[strutils, options]
-import ../../../src/ui/containers/dialogs/dialog
-import ../../../src/ui/containers/dialogs/dialog_button
-import ../../../src/ui/containers/box
-import ../../../src/ui/components/canvas
-import ../../../src/ui/components/slider
-import ../../../src/ui/components/check_box
-import ../../../src/ui/components/button
-import ../../../src/ui/components/drop_down
-import ../../../src/ui/util/timer
-from ../../../src/ui/util/color as ucolor import nil
-import ../../../src/ui/runtime_component_builder
-import ../../../src/ui/core/screen
+import ../../../src/nimui/containers/dialogs/dialog
+import ../../../src/nimui/containers/dialogs/dialog_button
+import ../../../src/nimui/containers/box
+import ../../../src/nimui/components/canvas
+import ../../../src/nimui/components/slider
+import ../../../src/nimui/components/check_box
+import ../../../src/nimui/components/button
+import ../../../src/nimui/components/drop_down
+import ../../../src/nimui/util/timer
+from ../../../src/nimui/util/color as ucolor import nil
+import ../../../src/nimui/runtime_component_builder
+import ../../../src/nimui/core/screen
 import ../view_registry
 import ./util
 

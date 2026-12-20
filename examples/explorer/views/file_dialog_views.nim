@@ -1,12 +1,12 @@
 ## Port of FileDialogsView: the three ways (long / medium / short) of opening and saving image and text files.
 import std/options
-import ../../../src/ui/containers/dialogs/[dialogs, dialog_button, message_box, file_dialog_types, open_file_dialog, save_file_dialog]
-import ../../../src/ui/containers/tab_view
-import ../../../src/ui/components/[image, text_area]
-import ../../../src/ui/toolkit_assets
-import ../../../src/ui/backend/message_box_base
+import ../../../src/nimui/containers/dialogs/[dialogs, dialog_button, message_box, file_dialog_types, open_file_dialog, save_file_dialog]
+import ../../../src/nimui/containers/tab_view
+import ../../../src/nimui/components/[image, text_area]
+import ../../../src/nimui/toolkit_assets
+import ../../../src/nimui/backend/message_box_base
 import ../view_registry
-import ../../../src/ui/assets/image_info
+import ../../../src/nimui/assets/image_info
 import ./util
 
 proc bytesToString(b: seq[byte]): string =

@@ -1,9 +1,9 @@
 ## Small helpers shared by the ported views (the Haxe code uses @:bind and typed ids; Nim looks them up).
 import std/[tables, options]
-import ../../../src/ui/core/component
-import ../../../src/ui/events/ui_event
-import ../../../src/ui/events/mouse_event
-import ../../../src/ui/util/variant
+import ../../../src/nimui/core/component
+import ../../../src/nimui/events/ui_event
+import ../../../src/nimui/events/mouse_event
+import ../../../src/nimui/util/variant
 export component, ui_event, mouse_event, variant
 
 proc obj*(pairs: openArray[(string, Variant)]): Variant =

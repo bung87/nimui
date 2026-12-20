@@ -1,7 +1,7 @@
 ## fillPathLocal (gradient into a shape sized image, then composite) must match pixie's own full-target fillPath (up to float32 rounding on a few edge pixels)
 import std/[random, math]
 import pixie
-import ../src/ui/backend/renderer/pixie/pixie_styler
+import ../src/nimui/backend/renderer/pixie/pixie_styler
 var failures = 0
 var maxDiff = 0
 var differing = 0

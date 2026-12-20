@@ -1,16 +1,16 @@
 ## Canvas drawing demo for the DOM backend:  tools/js/build.sh tools/js_canvas.nim web
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/components/canvas
-import ../src/ui/util/color except fromString
-import ../src/ui/runtime_component_builder
-import ../src/ui/backend/toolkit_init
-import ../src/ui/backend/app_impl
-import ../src/ui/backend/image_cache
-import ../src/ui/backend/assets_impl
-import ../src/ui/assets/image_info
-import ../src/ui/toolkit_assets
-import ../src/ui/components/label
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/components/canvas
+import ../src/nimui/util/color except fromString
+import ../src/nimui/runtime_component_builder
+import ../src/nimui/backend/toolkit_init
+import ../src/nimui/backend/app_impl
+import ../src/nimui/backend/image_cache
+import ../src/nimui/backend/assets_impl
+import ../src/nimui/assets/image_info
+import ../src/nimui/toolkit_assets
+import ../src/nimui/components/label
 
 let app = newAppImpl()
 app.init(proc() =

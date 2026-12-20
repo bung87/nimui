@@ -1,14 +1,14 @@
 ## `<item-renderer>` templates in lists + `value` mapping of toggle widgets + XML data type conversion
 import std/[options, strutils]
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/runtime_component_builder
-import ../src/ui/containers/list_view
-import ../src/ui/components/check_box
-import ../src/ui/components/switch
-import ../src/ui/components/option_box
-import ../src/ui/backend/toolkit_init
-import ../src/ui/backend/screen_impl
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/runtime_component_builder
+import ../src/nimui/containers/list_view
+import ../src/nimui/components/check_box
+import ../src/nimui/components/switch
+import ../src/nimui/components/option_box
+import ../src/nimui/backend/toolkit_init
+import ../src/nimui/backend/screen_impl
 var failures = 0
 proc check(n: string, ok: bool, info = "") =
   if not ok: inc failures; echo "FAIL  ", n, "  ", info

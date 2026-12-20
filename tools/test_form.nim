@@ -1,18 +1,18 @@
 ## Form: columns attribute, grid arrangement, submit/validation flow
 import std/[os, options]
 import pixie except Image
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/runtime_component_builder
-import ../src/ui/containers/form
-import ../src/ui/components/text_field
-import ../src/ui/events/ui_event
-import ../src/ui/events/validator_event
-import ../src/ui/validators/validators
-import ../src/ui/validators/required_validator
-import ../src/ui/core/interactive_component
-import ../src/ui/backend/toolkit_init
-import ../src/ui/backend/screen_impl
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/runtime_component_builder
+import ../src/nimui/containers/form
+import ../src/nimui/components/text_field
+import ../src/nimui/events/ui_event
+import ../src/nimui/events/validator_event
+import ../src/nimui/validators/validators
+import ../src/nimui/validators/required_validator
+import ../src/nimui/core/interactive_component
+import ../src/nimui/backend/toolkit_init
+import ../src/nimui/backend/screen_impl
 
 var failures = 0
 proc check(n: string, ok: bool, info = "") =

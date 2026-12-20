@@ -1,10 +1,10 @@
 ## VerticalGridLayout (<grid columns>): geometry invariants over several configurations
 import std/[strutils, math]
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/runtime_component_builder
-import ../src/ui/backend/toolkit_init
-import ../src/ui/backend/screen_impl
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/runtime_component_builder
+import ../src/nimui/backend/toolkit_init
+import ../src/nimui/backend/screen_impl
 var failures = 0
 proc check(n: string, ok: bool, info = "") =
   if not ok: inc failures; echo "FAIL  ", n, "  ", info

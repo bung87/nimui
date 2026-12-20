@@ -1,19 +1,18 @@
-## Copyright (c) 2026 Ghazali - MIT License (see LICENSE).
 ## HaxeUI component explorer, ported to nimui. One source, two targets:
 ##   native:  nim c  -d:release examples/explorer/explorer.nim
 ##   browser: nim js -d:release examples/explorer/explorer.nim   (see tools/explorer/build_web.sh)
 import std/tables
-import ../../src/ui/backend/embed_images
+import ../../src/nimui/backend/embed_images
 import ./view_table
 import std/os
-import ../../src/ui/core/screen
-import ../../src/ui/runtime_component_builder
-import ../../src/ui/toolkit
-import ../../src/ui/styles/composite_style_sheet
-import ../../src/ui/backend/toolkit_init
-import ../../src/ui/backend/app_impl
-import ../../src/ui/backend/embedded_assets
-import ../../src/ui/tooltips/tooltip_manager
+import ../../src/nimui/core/screen
+import ../../src/nimui/runtime_component_builder
+import ../../src/nimui/toolkit
+import ../../src/nimui/styles/composite_style_sheet
+import ../../src/nimui/backend/toolkit_init
+import ../../src/nimui/backend/app_impl
+import ../../src/nimui/backend/embedded_assets
+import ../../src/nimui/tooltips/tooltip_manager
 import ./data
 import ./shell
 import ./custom
@@ -28,10 +27,10 @@ import ./views/more_views
 when not defined(js):
   import std/[strutils, os]
   import pixie
-  import ../../src/ui/util/timer
-  import ../../src/ui/core/component
-  import ../../src/ui/events/mouse_event
-import ../../src/ui/themes/theme_manager
+  import ../../src/nimui/util/timer
+  import ../../src/nimui/core/component
+  import ../../src/nimui/events/mouse_event
+import ../../src/nimui/themes/theme_manager
 
 const imageSizes = imageSizesIn(currentSourcePath().parentDir / "assets")        # sizes of the explorer's images/icons (needed synchronously by the DOM backend)
 

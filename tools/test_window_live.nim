@@ -1,17 +1,17 @@
 import std/[strutils, options]
 import pixie except Image
-import ../src/sdl3 except Window, WindowEvent
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/runtime_component_builder
-import ../src/ui/backend/app_impl
-import ../src/ui/backend/input_impl
-import ../src/ui/backend/component_impl
-import ../src/ui/containers/windows/window
-import ../src/ui/containers/windows/window_list
-import ../src/ui/components/image
-import ../src/ui/components/label
-import ../src/ui/events/ui_event
+import ../src/nimui/sdl3 except Window, WindowEvent
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/runtime_component_builder
+import ../src/nimui/backend/app_impl
+import ../src/nimui/backend/input_impl
+import ../src/nimui/backend/component_impl
+import ../src/nimui/containers/windows/window
+import ../src/nimui/containers/windows/window_list
+import ../src/nimui/components/image
+import ../src/nimui/components/label
+import ../src/nimui/events/ui_event
 
 proc injectMotion(x, y: float) =
   var e: sdl3.Event

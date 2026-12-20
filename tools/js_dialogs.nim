@@ -1,16 +1,16 @@
 ## Browser file dialog demo (open a text file, save a text file):
 ##   tools/js/build.sh tools/js_dialogs.nim web
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/components/label
-import ../src/ui/events/mouse_event
-import ../src/ui/runtime_component_builder
-import ../src/ui/backend/toolkit_init
-import ../src/ui/backend/app_impl
-import ../src/ui/containers/dialogs/open_file_dialog
-import ../src/ui/containers/dialogs/save_file_dialog
-import ../src/ui/containers/dialogs/file_dialog_types
-import ../src/ui/containers/dialogs/dialog_button
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/components/label
+import ../src/nimui/events/mouse_event
+import ../src/nimui/runtime_component_builder
+import ../src/nimui/backend/toolkit_init
+import ../src/nimui/backend/app_impl
+import ../src/nimui/containers/dialogs/open_file_dialog
+import ../src/nimui/containers/dialogs/save_file_dialog
+import ../src/nimui/containers/dialogs/file_dialog_types
+import ../src/nimui/containers/dialogs/dialog_button
 
 const ui = """
 <vbox padding="12" style="spacing:10px;">

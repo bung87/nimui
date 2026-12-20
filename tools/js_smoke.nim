@@ -1,3 +1,3 @@
-import ../src/ui/core/component
-import ../src/ui/runtime_component_builder
+import ../src/nimui/core/component
+import ../src/nimui/runtime_component_builder
 echo "hi"

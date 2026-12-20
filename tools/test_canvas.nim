@@ -1,15 +1,15 @@
 ## Canvas: draw commands from code and from XML <data>, image command, clear
 import std/[os, options]
 import pixie except Image
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/runtime_component_builder
-import ../src/ui/components/canvas
-import ../src/ui/util/color as ucol2 except fromString
-from ../src/ui/util/color import nil
-import ../src/ui/backend/toolkit_init
-import ../src/ui/backend/screen_impl
-import ../src/ui/backend/component_impl
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/runtime_component_builder
+import ../src/nimui/components/canvas
+import ../src/nimui/util/color as ucol2 except fromString
+from ../src/nimui/util/color import nil
+import ../src/nimui/backend/toolkit_init
+import ../src/nimui/backend/screen_impl
+import ../src/nimui/backend/component_impl
 var failures = 0
 proc check(n: string, ok: bool, info = "") =
   if not ok: inc failures; echo "FAIL  ", n, "  ", info

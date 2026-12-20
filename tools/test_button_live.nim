@@ -1,51 +1,51 @@
-import std/[strutils, options]
+import std/[strutils, options, times]
 import pixie
-import ../src/sdl3
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/runtime_component_builder
-import ../src/ui/components/text_field
-import ../src/ui/components/number_stepper
-import ../src/ui/components/text_area
-import ../src/ui/components/button
-import ../src/ui/components/stepper
-import ../src/ui/components/option_stepper
-import ../src/ui/containers/horizontal_splitter
-import ../src/ui/containers/tree_view
-import ../src/ui/containers/collapsible
-import ../src/ui/components/drop_down
-import ../src/ui/constants/selection_mode
-import ../src/ui/backend/input_impl
-import ../src/ui/containers/table_view
-import ../src/ui/containers/list_view
-import ../src/ui/containers/list_view
-import ../src/ui/core/item_renderer as irMod
-import ../src/ui/components/color_picker
-import ../src/ui/components/calendar
-import ../src/ui/components/date_helpers
-import ../src/ui/components/text_field
-import ../src/ui/containers/calendar_view
-import ../src/ui/containers/side_bar
-import ../src/ui/components/slider
-import ../src/ui/components/button
-import ../src/ui/focus/focus_manager
-import ../src/ui/events/drag_event
-import ../src/ui/containers/box
-import ../src/ui/components/label
-import ../src/ui/util/color except fromString
-from ../src/ui/util/color import nil
-import ../src/ui/containers/list_view
-import ../src/ui/core/item_renderer as irMod
-import ../src/ui/util/variant
-import ../src/ui/events/ui_event
+import ../src/nimui/sdl3
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/runtime_component_builder
+import ../src/nimui/components/text_field
+import ../src/nimui/components/number_stepper
+import ../src/nimui/components/text_area
+import ../src/nimui/components/button
+import ../src/nimui/components/stepper
+import ../src/nimui/components/option_stepper
+import ../src/nimui/containers/horizontal_splitter
+import ../src/nimui/containers/tree_view
+import ../src/nimui/containers/collapsible
+import ../src/nimui/components/drop_down
+import ../src/nimui/constants/selection_mode
+import ../src/nimui/backend/input_impl
+import ../src/nimui/containers/table_view
+import ../src/nimui/containers/list_view
+import ../src/nimui/containers/list_view
+import ../src/nimui/core/item_renderer as irMod
+import ../src/nimui/components/color_picker
+import ../src/nimui/components/calendar
+import ../src/nimui/components/date_helpers
+import ../src/nimui/components/text_field
+import ../src/nimui/containers/calendar_view
+import ../src/nimui/containers/side_bar
+import ../src/nimui/components/slider
+import ../src/nimui/components/button
+import ../src/nimui/focus/focus_manager
+import ../src/nimui/events/drag_event
+import ../src/nimui/containers/box
+import ../src/nimui/components/label
+import ../src/nimui/util/color except fromString
+from ../src/nimui/util/color import nil
+import ../src/nimui/containers/list_view
+import ../src/nimui/core/item_renderer as irMod
+import ../src/nimui/util/variant
+import ../src/nimui/events/ui_event
 import std/[sequtils, strutils]
-import ../src/ui/data/data_source
-import ../src/ui/backend/app_impl
-import ../src/ui/backend/input_impl
-import ../src/ui/backend/component_impl
-import ../src/ui/events/ui_event
+import ../src/nimui/data/data_source
+import ../src/nimui/backend/app_impl
+import ../src/nimui/backend/input_impl
+import ../src/nimui/backend/component_impl
+import ../src/nimui/events/ui_event
 import std/[sequtils, strutils]
-import ../src/ui/data/data_source
+import ../src/nimui/data/data_source
 
 var keep: seq[string]
 proc injectMotion(x, y: float) =
@@ -87,6 +87,10 @@ app.init(proc() =
   discard screen.instance().addComponent(root))
 proc frames(n: int) =
   for _ in 0 ..< n: app.frame(); delay(25)
+proc holdMs(ms: int) =
+  ## wall-clock hold (a frame's own cost used to be part of the wait; idle frames are now nearly free)
+  let t0 = epochTime()
+  while (epochTime() - t0) * 1000.0 < float(ms): app.frame(); delay(10)
 proc key(code: uint32, sc: int, md: uint32 = 0) =
   injectKey(true, code, sc, md); frames(2)
   injectKey(false, code, sc, md); frames(2)
@@ -156,7 +160,7 @@ check "group: clicking the selected one does not deselect it", B("g2").selected
 var rc = 0
 B("r").registerEvent(EventClick, proc(e: MouseEvent) = inc rc)
 B("r").down()
-frames(14)       # ~350ms+ held
+holdMs(500)       # held 500 ms
 let held = rc
 B("r").up()
 check "repeater: fires repeatedly while held", held >= 3, $held
@@ -167,7 +171,7 @@ check "repeater: stops after release", rc == after, $rc & " vs " & $after
 var ec = 0
 B("e").registerEvent(EventClick, proc(e: MouseEvent) = inc ec)
 B("e").down()
-frames(14)
+holdMs(500)
 let eHeld = ec
 B("e").up()
 check "ease-in repeater: fires while held, fewer than constant speed", eHeld >= 1 and eHeld <= held, $eHeld & " vs " & $held

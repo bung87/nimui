@@ -1,7 +1,7 @@
 ## the optimised pixie_styler.blendRect must give exactly the pixels of the original per-pixel implementation
 import std/[random, math]
 import pixie
-import ../src/ui/backend/renderer/pixie/pixie_styler
+import ../src/nimui/backend/renderer/pixie/pixie_styler
 var failures = 0
 proc reference(img: pixie.Image, x, y, w, h: int, rgb: int, alpha: float) =
   if alpha <= 0: return

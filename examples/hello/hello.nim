@@ -2,14 +2,14 @@
 ## Smallest nimui app. The same source builds for both backends:
 ##   native:   nim c -d:release -r examples/hello/hello.nim        (needs libSDL3, see docs/USAGE.md)
 ##   browser:  nim js -d:release -o:hello.js examples/hello/hello.nim   (load hello.js from an HTML page)
-import ../../src/ui/core/component
-import ../../src/ui/core/screen
-import ../../src/ui/events/mouse_event
-import ../../src/ui/runtime_component_builder
-import ../../src/ui/backend/toolkit_init
-import ../../src/ui/backend/app_impl
-import ../../src/ui/components/label
-import ../../src/ui/components/button
+import ../../src/nimui/core/component
+import ../../src/nimui/core/screen
+import ../../src/nimui/events/mouse_event
+import ../../src/nimui/runtime_component_builder
+import ../../src/nimui/backend/toolkit_init
+import ../../src/nimui/backend/app_impl
+import ../../src/nimui/components/label
+import ../../src/nimui/components/button
 
 const layout = """
 <vbox padding="16" style="spacing:10px;">

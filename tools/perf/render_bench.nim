@@ -2,11 +2,11 @@
 ## usage: render_bench <file.xml> [frames=60] [width=1100] [height=720]
 import std/[os, strutils, monotimes, times]
 import pixie
-import ../../src/ui/core/component
-import ../../src/ui/core/screen
-import ../../src/ui/runtime_component_builder
-import ../../src/ui/backend/toolkit_init
-import ../../src/ui/backend/screen_impl
+import ../../src/nimui/core/component
+import ../../src/nimui/core/screen
+import ../../src/nimui/runtime_component_builder
+import ../../src/nimui/backend/toolkit_init
+import ../../src/nimui/backend/screen_impl
 let args = commandLineParams()
 let frames = if args.len > 1: parseInt(args[1]) else: 60
 let w = if args.len > 2: parseInt(args[2]) else: 1100

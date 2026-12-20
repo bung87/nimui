@@ -1,11 +1,11 @@
 import pixie
-import ../src/ui/toolkit
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/components/button
-import ../src/ui/containers/box
-import ../src/ui/backend/toolkit_init
-import ../src/ui/backend/component_impl
+import ../src/nimui/toolkit
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/components/button
+import ../src/nimui/containers/box
+import ../src/nimui/backend/toolkit_init
+import ../src/nimui/backend/component_impl
 
 applyCurrentTheme()
 let img = newImage(360, 120)

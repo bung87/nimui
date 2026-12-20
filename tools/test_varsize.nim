@@ -1,12 +1,12 @@
 ## ListView variableItemSize: rows of different heights stack correctly while scrolling
 import std/[strutils, math, options]
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/runtime_component_builder
-import ../src/ui/containers/list_view
-import ../src/ui/containers/scroll_view
-import ../src/ui/backend/toolkit_init
-import ../src/ui/backend/screen_impl
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/runtime_component_builder
+import ../src/nimui/containers/list_view
+import ../src/nimui/containers/scroll_view
+import ../src/nimui/backend/toolkit_init
+import ../src/nimui/backend/screen_impl
 var failures = 0
 proc check(n: string, ok: bool, info = "") =
   if not ok: inc failures; echo "FAIL  ", n, "  ", info

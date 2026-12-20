@@ -1,16 +1,16 @@
 ## A slider inside a ScrollView whose content is taller than the view (so the scroll view is "active"):
 ## dragging from the knob / the track must drag the slider, not start a drag-scroll that disables the contents.
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/runtime_component_builder
-import ../src/ui/components/slider
-import ../src/ui/components/button
-import ../src/ui/containers/scroll_view
-import ../src/ui/backend/toolkit_init
-import ../src/ui/backend/screen_impl
-import ../src/ui/backend/input_impl
-import ../src/ui/backend/component_impl
-import ../src/ui/events/mouse_event
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/runtime_component_builder
+import ../src/nimui/components/slider
+import ../src/nimui/components/button
+import ../src/nimui/containers/scroll_view
+import ../src/nimui/backend/toolkit_init
+import ../src/nimui/backend/screen_impl
+import ../src/nimui/backend/input_impl
+import ../src/nimui/backend/component_impl
+import ../src/nimui/events/mouse_event
 
 applyCurrentTheme()
 var failures = 0

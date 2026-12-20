@@ -1,14 +1,14 @@
 ## the indexed rule lookup (StyleSheet.buildStyleFor) must give exactly the same style as scanning every rule
 import std/[strutils, os]
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/toolkit
-import ../src/ui/styles/composite_style_sheet
-import ../src/ui/styles/style_sheet
-import ../src/ui/styles/style
-import ../src/ui/runtime_component_builder
-import ../src/ui/backend/toolkit_init
-import ../src/ui/backend/screen_impl
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/toolkit
+import ../src/nimui/styles/composite_style_sheet
+import ../src/nimui/styles/style_sheet
+import ../src/nimui/styles/style
+import ../src/nimui/runtime_component_builder
+import ../src/nimui/backend/toolkit_init
+import ../src/nimui/backend/screen_impl
 applyCurrentTheme()
 var failures = 0
 proc noAddr(s: string): string =

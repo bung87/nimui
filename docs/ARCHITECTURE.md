@@ -5,12 +5,12 @@
                         ▲   events ◄──────────────────────────────────────────────┘
 ```
 
-**Toolkit (`src/ui`, everything except `backend/`)** is a faithful port of haxeui-core: `core/` (Component, screen,
+**Toolkit (`src/nimui`, everything except `backend/`)** is a faithful port of haxeui-core: `core/` (Component, screen,
 validation), `components/`, `containers/`, `layouts/`, `styles/` (CSS parser + rule index + shared style cache),
 `behaviours/` (property binding), `events/`, `data/`, `animation/`, `locale/`, `parsers/` and
 `runtime_component_builder.nim` (XML → components). Rule of thumb: when behaviour looks odd, compare with the Haxe source.
 
-**Backends (`src/ui/backend`)** pair a *platform* (window/events/frame loop) with a *renderer*; chosen at compile time
+**Backends (`src/nimui/backend`)** pair a *platform* (window/events/frame loop) with a *renderer*; chosen at compile time
 with `-d:nimuiPlatform=sdl|dom -d:nimuiRenderer=pixie|dom` (defaults follow the target). See [BACKENDS.md](BACKENDS.md).
 
 - **sdl + pixie (native):** each dirty frame the tree is flattened into draw ops (styles, images, text) and rasterised

@@ -2,7 +2,7 @@
 # Runs every component-explorer view XML through nimui's builder (tools/render_xml) and summarises
 # crashes + "unknown component/property" warnings.   usage: scan.sh <component-explorer dir> [render_xml binary]
 EXP=${1:?component-explorer dir}; BIN=${2:-/tmp/render_xml}; OUT=/tmp/scan; rm -rf $OUT; mkdir -p $OUT
-export LD_LIBRARY_PATH="${SDL_LIB:+$SDL_LIB:}${LD_LIBRARY_PATH:-}"
+export LD_LIBRARY_PATH=${SDL_LIB:-/home/claude/work/sdl3/sdl3-3.4.16-linux-x64/lib}
 for f in $EXP/assets/views/*.xml; do n=$(basename $f .xml)
   timeout 30 $BIN $f $OUT/$n.png 900 700 >$OUT/$n.out 2>$OUT/$n.err; echo $? > $OUT/$n.rc; done
 python3 - <<'PY'

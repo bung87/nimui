@@ -1,11 +1,11 @@
 import std/options
-import ../src/sdl3
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/components/button
-import ../src/ui/components/label
-import ../src/ui/backend/app_impl
-import ../src/ui/styles/style
+import ../src/nimui/sdl3
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/components/button
+import ../src/nimui/components/label
+import ../src/nimui/backend/app_impl
+import ../src/nimui/styles/style
 
 let app = newAppImpl()
 app.options.width = 320; app.options.height = 160

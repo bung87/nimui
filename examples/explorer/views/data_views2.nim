@@ -1,21 +1,21 @@
 ## Ports of TreeViewLazyLoadingView, DynamicTablesView, FormsView, PropertyGridsView.
 import std/[random, strutils, options, tables]
-import ../../../src/ui/containers/tree_view
-import ../../../src/ui/containers/tree_view_node
-import ../../../src/ui/containers/table_view
-import ../../../src/ui/containers/form
-import ../../../src/ui/containers/properties/property_grid
-import ../../../src/ui/containers/properties/property_editor
-import ../../../src/ui/containers/box
-import ../../../src/ui/components/column
-import ../../../src/ui/components/text_field
-import ../../../src/ui/events/tree_view_event
-import ../../../src/ui/events/validator_event
-import ../../../src/ui/notifications/notification_manager
-import ../../../src/ui/notifications/notification_data
-import ../../../src/ui/notifications/notification_type
-import ../../../src/ui/data/array_data_source
-import ../../../src/ui/runtime_component_builder
+import ../../../src/nimui/containers/tree_view
+import ../../../src/nimui/containers/tree_view_node
+import ../../../src/nimui/containers/table_view
+import ../../../src/nimui/containers/form
+import ../../../src/nimui/containers/properties/property_grid
+import ../../../src/nimui/containers/properties/property_editor
+import ../../../src/nimui/containers/box
+import ../../../src/nimui/components/column
+import ../../../src/nimui/components/text_field
+import ../../../src/nimui/events/tree_view_event
+import ../../../src/nimui/events/validator_event
+import ../../../src/nimui/notifications/notification_manager
+import ../../../src/nimui/notifications/notification_data
+import ../../../src/nimui/notifications/notification_type
+import ../../../src/nimui/data/array_data_source
+import ../../../src/nimui/runtime_component_builder
 import ../view_registry
 import ./util
 

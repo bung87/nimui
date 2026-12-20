@@ -1,6 +1,6 @@
 ## Port of util/Logger.hx: the log pane at the right of the explorer.
-import ../../src/ui/core/component
-import ../../src/ui/util/variant
+import ../../src/nimui/core/component
+import ../../src/nimui/util/variant
 
 var logData*: Component = nil
 
@@ -13,7 +13,7 @@ proc clear*() =
   logData.behaviours.set("text", toVariant(""))
 
 # make `util.Logger.log(...)` / `util.Logger.clear()` callable from XML scripts, like the Haxe class
-import ../../src/ui/scripting/script_runtime
+import ../../src/nimui/scripting/script_runtime
 registerScriptFunction("util.Logger.log", proc(a: seq[Variant]): Variant =
   if a.len > 0: log(a[0].toString())
   newVariant())

@@ -1,13 +1,13 @@
 import std/[options, strutils]
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/runtime_component_builder
-import ../src/ui/backend/toolkit_init
-import ../src/ui/backend/screen_impl
-import ../src/ui/containers/scroll_view
-import ../src/ui/components/label
-import ../src/ui/components/vertical_scroll
-import ../src/ui/constants/scroll_mode
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/runtime_component_builder
+import ../src/nimui/backend/toolkit_init
+import ../src/nimui/backend/screen_impl
+import ../src/nimui/containers/scroll_view
+import ../src/nimui/components/label
+import ../src/nimui/components/vertical_scroll
+import ../src/nimui/constants/scroll_mode
 applyCurrentTheme()
 let scr = screen.instance()
 scr.width = 420; scr.height = 480

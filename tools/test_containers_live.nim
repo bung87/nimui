@@ -1,24 +1,24 @@
 import std/[strutils, options]
 import pixie
-import ../src/sdl3
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/runtime_component_builder
-import ../src/ui/components/text_field
-import ../src/ui/components/number_stepper
-import ../src/ui/components/text_area
-import ../src/ui/components/button
-import ../src/ui/components/stepper
-import ../src/ui/components/option_stepper
-import ../src/ui/containers/horizontal_splitter
-import ../src/ui/containers/tree_view
-import ../src/ui/containers/collapsible
-import ../src/ui/util/variant
-import ../src/ui/events/ui_event
-import ../src/ui/backend/app_impl
-import ../src/ui/backend/input_impl
-import ../src/ui/backend/component_impl
-import ../src/ui/events/ui_event
+import ../src/nimui/sdl3
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/runtime_component_builder
+import ../src/nimui/components/text_field
+import ../src/nimui/components/number_stepper
+import ../src/nimui/components/text_area
+import ../src/nimui/components/button
+import ../src/nimui/components/stepper
+import ../src/nimui/components/option_stepper
+import ../src/nimui/containers/horizontal_splitter
+import ../src/nimui/containers/tree_view
+import ../src/nimui/containers/collapsible
+import ../src/nimui/util/variant
+import ../src/nimui/events/ui_event
+import ../src/nimui/backend/app_impl
+import ../src/nimui/backend/input_impl
+import ../src/nimui/backend/component_impl
+import ../src/nimui/events/ui_event
 
 var keep: seq[string]
 proc injectMotion(x, y: float) =

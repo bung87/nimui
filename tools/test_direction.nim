@@ -1,7 +1,7 @@
 ## direction="vertical" picks the vertical variant of directional components (Haxe ComponentMacros)
-import ../src/ui/core/component
-import ../src/ui/runtime_component_builder
-import ../src/ui/backend/toolkit_init
+import ../src/nimui/core/component
+import ../src/nimui/runtime_component_builder
+import ../src/nimui/backend/toolkit_init
 applyCurrentTheme()
 var failures = 0
 proc check(name: string, ok: bool) =

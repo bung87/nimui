@@ -1,10 +1,10 @@
 import std/[times, os, strutils]
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/notifications/notification_manager
-import ../src/ui/notifications/notification_data
-import ../src/ui/backend/toolkit_init
-import ../src/ui/backend/screen_impl
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/notifications/notification_manager
+import ../src/nimui/notifications/notification_data
+import ../src/nimui/backend/toolkit_init
+import ../src/nimui/backend/screen_impl
 applyCurrentTheme()
 let scr = screen.instance()
 scr.width = 420; scr.height = 480

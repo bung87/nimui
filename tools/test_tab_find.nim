@@ -1,9 +1,9 @@
 ## ids on tab pages that were never selected must resolve (Haxe: macro generated id fields)
-import ../src/ui/core/component
-import ../src/ui/containers/tab_view
-import ../src/ui/components/label
-import ../src/ui/runtime_component_builder
-import ../src/ui/backend/toolkit_init
+import ../src/nimui/core/component
+import ../src/nimui/containers/tab_view
+import ../src/nimui/components/label
+import ../src/nimui/runtime_component_builder
+import ../src/nimui/backend/toolkit_init
 applyCurrentTheme()
 var failures = 0
 proc check(name: string, ok: bool) =

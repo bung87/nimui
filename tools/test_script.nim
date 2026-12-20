@@ -1,6 +1,6 @@
 import std/[strutils, tables]
-import ../src/ui/util/variant
-import ../src/ui/scripting/script
+import ../src/nimui/util/variant
+import ../src/nimui/scripting/script
 var failures = 0
 proc check(ok: bool, name: string, info = "") =
   if ok: echo "ok    ", name

@@ -1,7 +1,7 @@
 ## Code-behind registry: the Nim counterpart of the explorer's view classes. A view class (keyed by its Haxe
 ## class name) may attach behaviour to the freshly loaded XML tree and react to being shown / hidden.
 import std/tables
-import ../../src/ui/core/component
+import ../../src/nimui/core/component
 
 type
   ViewBehaviour* = object

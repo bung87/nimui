@@ -1,10 +1,10 @@
 import std/[os, strutils]
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/components/label
-import ../src/ui/containers/vbox
-import ../src/ui/backend/toolkit_init
-import ../src/ui/backend/screen_impl
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/components/label
+import ../src/nimui/containers/vbox
+import ../src/nimui/backend/toolkit_init
+import ../src/nimui/backend/screen_impl
 applyCurrentTheme()
 let scr = screen.instance()
 scr.width = 400; scr.height = 200

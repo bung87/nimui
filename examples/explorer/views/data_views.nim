@@ -1,15 +1,15 @@
 ## Ports of ListViewsView, TableViewsView, DropDownsView, TreeViewsView.
 import std/[random, strutils, options, tables]
-import ../../../src/ui/containers/list_view
-import ../../../src/ui/containers/table_view
-import ../../../src/ui/containers/tree_view
-import ../../../src/ui/containers/tree_view_node
-import ../../../src/ui/components/drop_down
-import ../../../src/ui/components/check_box
-import ../../../src/ui/components/option_box
-import ../../../src/ui/containers/box
-import ../../../src/ui/data/data_source
-import ../../../src/ui/util/timer
+import ../../../src/nimui/containers/list_view
+import ../../../src/nimui/containers/table_view
+import ../../../src/nimui/containers/tree_view
+import ../../../src/nimui/containers/tree_view_node
+import ../../../src/nimui/components/drop_down
+import ../../../src/nimui/components/check_box
+import ../../../src/nimui/components/option_box
+import ../../../src/nimui/containers/box
+import ../../../src/nimui/data/data_source
+import ../../../src/nimui/util/timer
 import ../runtime_hooks
 import ../view_registry
 import ./util

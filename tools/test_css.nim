@@ -1,15 +1,15 @@
 ## Headless CSS regression test: composite border/padding expansion + ColorPicker input style
 import std/[strutils, options, tables]
-import ../src/ui/styles/value
-import ../src/ui/styles/elements/directive
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/runtime_component_builder
-import ../src/ui/backend/toolkit_init
-import ../src/ui/backend/screen_impl
-import ../src/ui/styles/style
-import ../src/ui/styles/parser
-import ../src/ui/styles/elements/rule_element
+import ../src/nimui/styles/value
+import ../src/nimui/styles/elements/directive
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/runtime_component_builder
+import ../src/nimui/backend/toolkit_init
+import ../src/nimui/backend/screen_impl
+import ../src/nimui/styles/style
+import ../src/nimui/styles/parser
+import ../src/nimui/styles/elements/rule_element
 
 var failures = 0
 proc check(n: string, ok: bool, info = "") =

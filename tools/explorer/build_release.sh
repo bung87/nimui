@@ -2,10 +2,10 @@
 # Builds the distributable explorer packages.   usage: tools/explorer/build_release.sh [outdir=/tmp/explorer_release]
 #   <out>/nimui-explorer-web.zip           browser build (serve the folder with any static web server)
 #   <out>/nimui-explorer-linux-x64.zip     native build (SDL3 + software rasteriser), run.sh starts it
-# needs: nim 2.2.x, esbuild (web), the SDL3 shared library (SDL_LIB, default ${SDL_LIB:-})
+# needs: nim 2.2.x, esbuild (web), the SDL3 shared library (SDL_LIB, default /home/claude/work/sdl3/sdl3-3.4.16-linux-x64/lib)
 set -e
 cd "$(dirname "$0")/../.."
-OUT=${1:-/tmp/explorer_release}; SDL_LIB=${SDL_LIB:-}
+OUT=${1:-/tmp/explorer_release}; SDL_LIB=${SDL_LIB:-/home/claude/work/sdl3/sdl3-3.4.16-linux-x64/lib}
 rm -rf "$OUT"; mkdir -p "$OUT"
 # --- web
 tools/explorer/build_web.sh "$OUT/web" >/dev/null
@@ -15,7 +15,6 @@ Serve this folder with any static web server and open it, e.g.:
     python3 -m http.server 8080      (then open http://localhost:8080/)
 Opening index.html directly via file:// may not load the images.
 Test hooks in the browser console: explorerShow(i), explorerClick(id), explorerTheme("dark"|"default"), explorerViewCount
-nimui is a work in progress. (c) 2026 Ghazali, MIT License. https://github.com/ghazalialshafi/nimui
 R
 (cd "$OUT" && zip -qr nimui-explorer-web.zip web)
 # --- native (O3 + LTO, stripped: -d:release --opt:size is ~2x slower for 1.5 MB less)

@@ -8,12 +8,10 @@ rm -rf "$OUT"; mkdir -p "$OUT"
 nim js -d:release -d:nimStringHash2 ${CHECKS:+}$([ -z "$CHECKS" ] && echo "--boundChecks:off") --noNimblePath --hints:off --warnings:off -o:"$OUT/explorer.js" examples/explorer/explorer.nim
 [ -z "$NOHASHPATCH" ] && node tools/explorer/patch_js_hash.js "$OUT/explorer.js"
 cp -r assets "$OUT/assets"                              # toolkit theme assets
-find "$OUT/assets" -name '*.ttf' -delete                # browser fonts are used
 cp -r examples/explorer/assets/. "$OUT/assets/"         # explorer images/icons (+ text resources, harmless)
 # --bundle --format=iife makes the (very long) top level Nim names local so they get mangled, and drops unused top level code: -33% size
 if command -v esbuild >/dev/null; then esbuild "$OUT/explorer.js" --bundle --format=iife --minify ${KEEPNAMES:+--keep-names --minify-whitespace=false --minify-identifiers=false} --outfile="$OUT/explorer.min.js" --log-level=error && rm "$OUT/explorer.js"; else mv "$OUT/explorer.js" "$OUT/explorer.min.js"; fi
 cat > "$OUT/index.html" <<'H'
-<!-- nimui component explorer - (c) 2026 Ghazali - MIT License - https://github.com/ghazalialshafi/nimui -->
 <!doctype html><html><head><meta charset="utf-8"><title>HaxeUI Component Explorer (nimui)</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>

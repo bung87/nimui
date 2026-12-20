@@ -1,6 +1,6 @@
 ## SVGs with width/height attributes render at that size, not at the viewBox size
-import ../src/ui/toolkit_assets
-import ../src/ui/assets/image_info
+import ../src/nimui/toolkit_assets
+import ../src/nimui/assets/image_info
 var failures = 0
 proc check(name: string, ok: bool) =
   if ok: echo "PASS  ", name

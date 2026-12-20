@@ -1,22 +1,25 @@
 ## Port of views/MainView.hx + views/ViewManager.hx: navigation tree on the right, the selected view and its
 ## "code" tabs on the left, a log pane.
 import std/[options, strutils, tables]
-import ../../src/ui/core/component
-import ../../src/ui/core/screen
-import ../../src/ui/runtime_component_builder
-import ../../src/ui/util/variant
-import ../../src/ui/containers/box
-import ../../src/ui/containers/scroll_view
-import ../../src/ui/containers/tab_view
-import ../../src/ui/containers/tree_view
-import ../../src/ui/containers/tree_view_node
-import ../../src/ui/components/image
-import ../../src/ui/components/switch
-import ../../src/ui/backend/toolkit_init
-import ../../src/ui/components/text_area
-import ../../src/ui/events/ui_event
-import ../../src/ui/call_later
-import ../../src/ui/util/log
+import ../../src/nimui/core/component
+import ../../src/nimui/core/screen
+import ../../src/nimui/runtime_component_builder
+import ../../src/nimui/util/variant
+import ../../src/nimui/containers/box
+import ../../src/nimui/containers/scroll_view
+import ../../src/nimui/containers/tab_view
+import ../../src/nimui/containers/tree_view
+import ../../src/nimui/containers/tree_view_node
+import ../../src/nimui/components/image
+import ../../src/nimui/components/switch
+import ../../src/nimui/backend/toolkit_init
+import ../../src/nimui/components/text_area
+import ../../src/nimui/components/text_styling
+import ../../src/nimui/util/syntax_highlight
+from ../../src/nimui/toolkit import nil
+import ../../src/nimui/events/ui_event
+import ../../src/nimui/call_later
+import ../../src/nimui/util/log
 import ./view_info
 import ./view_table
 import ./view_registry
@@ -61,7 +64,10 @@ proc createRelevantFileView(self: Shell, fileName: string) =
     editor.percentHeight = some(100.0)
     editor.behaviours.set("readOnly", toVariant(true))
     editor.addClass("code-editor")
-    editor.behaviours.set("text", toVariant(resourceText(file)))
+    let code = resourceText(file)
+    editor.behaviours.set("text", toVariant(code))
+    # syntax highlighting (styled spans); the colours follow the theme the page was built under
+    editor.setStyleSpans(highlight(code, ext, if toolkit.theme() == "dark": darkTheme else: lightTheme))
     discard page.addComponent(editor)
   elif ext in ["png", "jpg"]:
     let holder = newBox()

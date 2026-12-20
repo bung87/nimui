@@ -1,21 +1,21 @@
 ## Ports of the explorer's custom components (src/custom/*.hx): Noise, MiniGraph, ColorTable, DemoGraph,
 ## MyListViewItemRenderer, PropertyGroupVector / PropertyGroupArray, IFrame. Registered as XML tags.
 import std/[options, math, random, strutils]
-import ../../src/ui/core/component
-import ../../src/ui/core/item_renderer
-import ../../src/ui/call_later
-import ../../src/ui/runtime_component_builder
-import ../../src/ui/util/variant
-from ../../src/ui/util/color as ucolor import nil
-import ../../src/ui/containers/box
-import ../../src/ui/components/canvas
-import ../../src/ui/graphics/component_graphics
-import ../../src/ui/components/label
-import ../../src/ui/components/image
-import ../../src/ui/components/button
-import ../../src/ui/events/ui_event
-import ../../src/ui/events/mouse_event
-import ../../src/ui/events/item_renderer_event
+import ../../src/nimui/core/component
+import ../../src/nimui/core/item_renderer
+import ../../src/nimui/call_later
+import ../../src/nimui/runtime_component_builder
+import ../../src/nimui/util/variant
+from ../../src/nimui/util/color as ucolor import nil
+import ../../src/nimui/containers/box
+import ../../src/nimui/components/canvas
+import ../../src/nimui/graphics/component_graphics
+import ../../src/nimui/components/label
+import ../../src/nimui/components/image
+import ../../src/nimui/components/button
+import ../../src/nimui/events/ui_event
+import ../../src/nimui/events/mouse_event
+import ../../src/nimui/events/item_renderer_event
 
 # ----------------------------------------------------------------------------------------------- Noise
 type Noise* = ref object of Canvas
@@ -316,8 +316,8 @@ proc registerCustomComponents*() =
   registerComponentProperty("iframe", "url", proc(c: Component, v: string) = discard)
 
 # ------------------------------------------------------------------------------- property group widgets
-import ../../src/ui/containers/properties/property
-import ../../src/ui/containers/properties/property_group
+import ../../src/nimui/containers/properties/property
+import ../../src/nimui/containers/properties/property_group
 
 proc collectProps(c: Component, acc: var seq[Component]) =
   for ch in c.childComponents:

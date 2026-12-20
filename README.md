@@ -15,7 +15,8 @@ same application natively (SDL3 + [Pixie](https://github.com/treeform/pixie)) or
 - Two backends chosen at compile time ([docs/BACKENDS.md](docs/BACKENDS.md)): **sdl + pixie** (native) and
   **dom + dom** (`nim js`, runs in any modern browser, no canvas — real DOM elements, so it is selectable/accessible).
 - A port of HaxeUI's **component explorer** (82 views) used as the feature-gap detector.
-- Test suite, perf benchmarks and browser/touch test tools ([docs/TOOLS.md](docs/TOOLS.md)).
+- HiDPI/Retina: one UI scale for CSS, theme, XML sizes and bitmaps (`@2x` aware), scale-change migration, close/scale hooks.
+- Text edit commands (select all / undo / redo) and a ~60-test regression suite, perf benchmarks and browser/touch test tools ([docs/TOOLS.md](docs/TOOLS.md)).
 
 ## Quick start
 
@@ -37,12 +38,10 @@ prebuilt `nimui-explorer-web.zip` from the Releases page.
 
 ## A taste
 
-(paths are relative to an app inside the repo, e.g. `examples/myapp/app.nim`; nimui is not yet installable as a nimble package)
+nimui is laid out as a nimble package (`nimui.nimble`, umbrella module `src/nimui.nim`, modules under `src/nimui/`):
 
 ```nim
-import ../../src/ui/core/[component, screen]
-import ../../src/ui/runtime_component_builder
-import ../../src/ui/backend/[toolkit_init, app_impl]
+import nimui
 
 let app = newAppImpl()
 app.init(proc() =
@@ -51,17 +50,22 @@ app.init(proc() =
 app.start()
 ```
 
-More in [docs/USAGE.md](docs/USAGE.md); how it is built in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Install with `nimble install https://github.com/ghazalialshafi/nimui` (not yet tested against a registry install; inside a
+checkout, `tools/setup_deps.sh` fetches the pinned dependencies and `nim.cfg` finds them). The umbrella re-exports the
+common core, components and containers; anything else is `import nimui/<path>` (e.g. `nimui/components/calendar`).
+Native builds need libSDL3 (see docs/USAGE.md); `nim js` uses the DOM backend. See `examples/minimal.nim`.
+
+More in [docs/USAGE.md](docs/USAGE.md) (tables: editable cells and row headers in [docs/TABLES.md](docs/TABLES.md); syntax highlighting in [docs/TEXT_STYLING.md](docs/TEXT_STYLING.md)); how it is built in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Known limitations
 
-Native: no bold font, iframe is a placeholder, whole-window redraw while animating. Browser: dropdown list
+Native: bold needs a Foo-Bold.ttf next to Foo-Regular.ttf (Roboto ships both), no italic face, iframe is a placeholder, whole-window redraw while animating. Browser: dropdown list
 touch-scrolling is unverified on real devices. Not ported yet: animated-GIF view, atlas player, some filters,
-`selectable` text.
+`selectable` text. See [docs/dev/HANDOFF_PROMPT.md](docs/dev/HANDOFF_PROMPT.md) for the detailed development log.
 
 ## Credits & license
 
 MIT — see [LICENSE](LICENSE). nimui is a port of HaxeUI (© Ian Harrigan, MIT); third-party notices and asset
-caveats (notably the Arial font) are in [THIRD_PARTY.md](THIRD_PARTY.md). Not affiliated with the HaxeUI project.
+caveats are in [THIRD_PARTY.md](THIRD_PARTY.md). Not affiliated with the HaxeUI project.
 
 © 2026 Ghazali

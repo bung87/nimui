@@ -5,7 +5,7 @@ Needs Xvfb (DISPLAY=:99) and the SDL3 library on LD_LIBRARY_PATH (SDL_LIB). Budg
 import subprocess,resource,time,sys,os,json,statistics
 binp=sys.argv[1]; update='--update' in sys.argv
 here=os.path.dirname(os.path.abspath(__file__)); bf=os.path.join(here,'native_budgets.json')
-env=dict(os.environ,LD_LIBRARY_PATH=os.environ.get('SDL_LIB',''),DISPLAY=os.environ.get('DISPLAY',':99'),SDL_VIDEODRIVER='x11')
+env=dict(os.environ,LD_LIBRARY_PATH=os.environ.get('SDL_LIB','/home/claude/work/sdl3/sdl3-3.4.16-linux-x64/lib'),DISPLAY=os.environ.get('DISPLAY',':99'),SDL_VIDEODRIVER='x11')
 def calib():
     t=time.process_time(); a=[]
     for i in range(300000):

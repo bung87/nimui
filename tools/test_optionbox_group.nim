@@ -1,14 +1,14 @@
 ## Option box groups: selecting another option must deselect the previous one AND remove its dot image
 ## (the Image layout used to re-create the image display that validateData had just removed).
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/runtime_component_builder
-import ../src/ui/components/option_box
-import ../src/ui/components/image
-import ../src/ui/backend/toolkit_init
-import ../src/ui/backend/screen_impl
-import ../src/ui/backend/input_impl
-import ../src/ui/backend/component_impl
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/runtime_component_builder
+import ../src/nimui/components/option_box
+import ../src/nimui/components/image
+import ../src/nimui/backend/toolkit_init
+import ../src/nimui/backend/screen_impl
+import ../src/nimui/backend/input_impl
+import ../src/nimui/backend/component_impl
 applyCurrentTheme()
 var failures = 0
 proc check(ok: bool, msg: string) =

@@ -14,8 +14,12 @@
         }
         
         .label, .button, .textfield, .textarea {
-            font-name: "fonts/Roboto-Regular.ttf";
             font-size: 13px;
+        }
+
+        .textarea.code-editor {
+            font-name: monospace;
+            font-size: 12px;
         }
         
         .text-tiny {

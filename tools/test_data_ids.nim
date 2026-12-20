@@ -1,12 +1,12 @@
 ## <data> items: id = tag name (Haxe DataSourceFactory.xml2Object); plain <item text=..> stay strings
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/containers/list_view
-import ../src/ui/data/data_source
-import ../src/ui/util/variant
-import ../src/ui/runtime_component_builder
-import ../src/ui/backend/toolkit_init
-import ../src/ui/backend/screen_impl
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/containers/list_view
+import ../src/nimui/data/data_source
+import ../src/nimui/util/variant
+import ../src/nimui/runtime_component_builder
+import ../src/nimui/backend/toolkit_init
+import ../src/nimui/backend/screen_impl
 applyCurrentTheme()
 var failures = 0
 proc check(name: string, ok: bool) =

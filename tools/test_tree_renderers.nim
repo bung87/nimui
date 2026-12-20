@@ -1,15 +1,15 @@
 import std/strutils
 import std/options
-import ../src/ui/core/component
-import ../src/ui/core/screen
-import ../src/ui/containers/[tree_view, tree_view_node]
-import ../src/ui/util/variant
+import ../src/nimui/core/component
+import ../src/nimui/core/screen
+import ../src/nimui/containers/[tree_view, tree_view_node]
+import ../src/nimui/util/variant
 import std/tables
 proc obj(pairs: openArray[(string, Variant)]): Variant = Variant(kindVal: vkObject, objVal: pairs.toTable)
 proc v(s: string): Variant = toVariant(s)
-import ../src/ui/runtime_component_builder
-import ../src/ui/backend/toolkit_init
-import ../src/ui/backend/screen_impl
+import ../src/nimui/runtime_component_builder
+import ../src/nimui/backend/toolkit_init
+import ../src/nimui/backend/screen_impl
 applyCurrentTheme()
 let scr = screen.instance()
 scr.width = 400; scr.height = 300
