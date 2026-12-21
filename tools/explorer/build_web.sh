@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")/../.."
 OUT=${1:-/tmp/explorer_web}
 rm -rf "$OUT"; mkdir -p "$OUT"
-nim js -d:release -d:nimStringHash2 ${CHECKS:+}$([ -z "$CHECKS" ] && echo "--boundChecks:off") --noNimblePath --hints:off --warnings:off -o:"$OUT/explorer.js" examples/explorer/explorer.nim
+nim js -d:release -d:nimStringHash2 ${CHECKS:+}$([ -z "$CHECKS" ] && echo "--boundChecks:off") --hints:off --warnings:off -o:"$OUT/explorer.js" examples/explorer/explorer.nim
 [ -z "$NOHASHPATCH" ] && node tools/explorer/patch_js_hash.js "$OUT/explorer.js"
 cp -r assets "$OUT/assets"                              # toolkit theme assets
 cp -r examples/explorer/assets/. "$OUT/assets/"         # explorer images/icons (+ text resources, harmless)

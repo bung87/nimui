@@ -30,11 +30,11 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## Libraries (not vendored; fetched by `tools/setup_deps.sh`)
+## Libraries (not vendored; pinned in `nimui.nimble`)
 
 | Library | License | Used for |
 |---|---|---|
-| [Pixie](https://github.com/treeform/pixie) 6.1.0 and its stack (vmath, chroma, bumpy, flatty, zippy, crunchy, nimsimd) | MIT | CPU rasteriser of the native backend |
+| [Pixie](https://github.com/treeform/pixie) 6.1.0 and its stack (vmath 3.0.0, chroma 1.0.0, bumpy 1.1.3, flatty 0.4.0, zippy 0.10.20, crunchy 0.1.11, nimsimd 1.3.2) | MIT | CPU rasteriser of the native backend |
 | [SDL3](https://libsdl.org) (loaded at runtime, not bundled) | zlib | window, input, presenting frames |
 
 ## Assets — please review before redistributing

@@ -6,12 +6,16 @@ license       = "MIT"
 srcDir        = "src"
 installDirs   = @["assets"]
 
-# Dependencies
+# Dependencies (strictly pinned to the tested Pixie stack)
 requires "nim >= 2.2.0"
-requires "pixie >= 6.1.0"
-
-task setup, "fetch the pinned dependencies into ./deps (used by nim.cfg and tools/*.sh)":
-  exec "bash tools/setup_deps.sh"
+requires "pixie == 6.1.0"
+requires "vmath == 3.0.0"
+requires "chroma == 1.0.0"
+requires "bumpy == 1.1.3"
+requires "flatty == 0.4.0"
+requires "zippy == 0.10.20"
+requires "nimsimd == 1.3.2"
+requires "crunchy == 0.1.11"
 
 task test, "run the headless + live regression suite (needs SDL3 and Xvfb for the live tests)":
   exec "bash tools/runall.sh"

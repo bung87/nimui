@@ -19,7 +19,7 @@ R
 (cd "$OUT" && zip -qr nimui-explorer-web.zip web)
 # --- native (O3 + LTO, stripped: -d:release --opt:size is ~2x slower for 1.5 MB less)
 P="$OUT/nimui-explorer-linux-x64"; mkdir -p "$P/lib" "$P/assets"
-nim c -d:release --passC:-flto --passL:-flto --noNimblePath --hints:off --warnings:off --threads:on -o:"$P/explorer" examples/explorer/explorer.nim 2>&1 | grep -E "\) Error:" || true
+nim c -d:release --passC:-flto --passL:-flto --hints:off --warnings:off --threads:on -o:"$P/explorer" examples/explorer/explorer.nim 2>&1 | grep -E "\) Error:" || true
 strip -s "$P/explorer"
 cp -a "$SDL_LIB"/libSDL3.so* "$P/lib/"
 for d in icons images atlases fonts; do cp -r examples/explorer/assets/$d "$P/assets/"; done
