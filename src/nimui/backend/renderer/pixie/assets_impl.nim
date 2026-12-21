@@ -19,7 +19,10 @@ proc readResourceBytes*(resourceId: string, found: var bool): string =
   ## embedded -> as-given path -> <assets dir>/<id> -> <exe dir>/assets/<id>
   found = true
   if hasEmbedded(resourceId): return getEmbedded(resourceId)
-  var cands = @[resourceId, assetsDirOnDisk() / resourceId, getAppDir() / "assets" / resourceId]
+  var cands = @[resourceId]
+  let disk = assetsDirOnDisk()
+  if disk.len > 0: cands.add disk / resourceId
+  cands.add getAppDir() / "assets" / resourceId
   for root in assetRoots(): cands.add root / resourceId
   for cand in cands:
     if fileExists(cand):

@@ -12,13 +12,14 @@ proc hostFileExists(path: string): bool {.compileTime.} =
     fileExists(path)
 
 proc findAssetsRoot(): string {.compileTime.} =
-  ## the toolkit's assets dir: <repo>/assets when compiling from a checkout (src/nimui/backend/..), or <package>/assets
-  ## in an installed nimble package (nimble copies src/* and installDirs to the package root)
+  ## the toolkit's assets dir when compiling from a checkout (<repo>/assets, found above src/nimui/backend/..).
+  ## An installed nimble package ships only the library sources: it returns "" and consumers supply the
+  ## theme assets at runtime via addAssetRoot (or next to the executable).
   var d = currentSourcePath().parentDir()
   for i in 0 .. 5:
     if hostFileExists(d / "assets" / "haxeui-core" / "module.xml"): return d / "assets"
     d = d.parentDir()
-  raiseAssert "nimui: cannot find the assets directory above " & currentSourcePath()
+  ""
 
 const assetsRoot = findAssetsRoot()
 
@@ -61,7 +62,7 @@ macro imageSizeTable(root: static string): untyped =
         items.add(newTree(nnkTupleConstr, newLit(rel), newLit(w), newLit(h)))
   result = newTree(nnkPrefix, ident"@", items)
 
-when defined(noEmbedAssets):
+when defined(noEmbedAssets) or assetsRoot.len == 0:
   const embeddedList: seq[(string, string)] = @[]
 else:
   when (defined(js) or rendererDom) and not defined(nimuiEmbedImages):
@@ -86,7 +87,8 @@ proc embeddedIds*(): seq[string] =
 proc assetsDirOnDisk*(): string = assetsRoot
 
 when (defined(js) or rendererDom) and not defined(nimuiEmbedImages):
-  const embeddedImageSizeList: seq[(string, int, int)] = imageSizeTable(assetsRoot)
+  const embeddedImageSizeList: seq[(string, int, int)] =
+    (when assetsRoot.len > 0: imageSizeTable(assetsRoot) else: @[])
   var gImageSizes: Table[string, (int, int)]
   var gImageSizesInit = false
   proc embeddedImageSize*(id: string, w, h: var int): bool =
@@ -108,6 +110,21 @@ proc addAssetRoot*(dir: string) =
   ## native backends also look for resources in `dir` (the DOM backend serves them from the page's asset base)
   if dir notin gAssetRoots: gAssetRoots.add dir
 proc assetRoots*(): seq[string] = gAssetRoots
+
+proc readTextResource*(id: string): string =
+  ## embedded asset first; otherwise read from disk: checkout/package assets dir, <exe dir>/assets, app asset roots
+  if hasEmbedded(id): return getEmbedded(id)
+  when not (defined(js) or rendererDom):
+    let disk = assetsDirOnDisk()
+    var cands: seq[string] = @[]
+    if disk.len > 0: cands.add disk / id
+    cands.add getAppDir() / "assets" / id
+    for r in gAssetRoots: cands.add r / id
+    for cand in cands:
+      if fileExists(cand):
+        try: return readFile(cand)
+        except IOError: discard
+  ""
 
 when (defined(js) or rendererDom):
   var gInlineImages: Table[string, string]

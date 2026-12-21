@@ -23,10 +23,10 @@ proc loadBuiltinThemes*() =
   gThemesLoaded = true
   actionMgr.instance().registerInputSource(newKeyboardActionInputSource())   # module.xml <actions><source KeyboardActionInputSource>
   for xmlName in ["haxeui-core/module.xml", "kha_module.xml"]:
-    for p in newModuleParser().parse(getEmbedded(xmlName)).properties: setModuleProperty(p.name, p.value)
-  loadModuleThemes(getEmbedded("haxeui-core/module.xml"))
-  loadModuleThemes(getEmbedded("kha_module.xml"), isBackend = true)
-  loadPropertiesStrings("en", getEmbedded("haxeui-core/locale/en/std-strings.properties"))
+    for p in newModuleParser().parse(readTextResource(xmlName)).properties: setModuleProperty(p.name, p.value)
+  loadModuleThemes(readTextResource("haxeui-core/module.xml"))
+  loadModuleThemes(readTextResource("kha_module.xml"), isBackend = true)
+  loadPropertiesStrings("en", readTextResource("haxeui-core/locale/en/std-strings.properties"))
   locale_manager.instance().language = "en"
 
 proc applyCurrentTheme*() =
