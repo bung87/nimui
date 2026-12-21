@@ -23,10 +23,10 @@ Requirements: Nim ≥ 2.2 (tested 2.2.12), git. Native apps also need the SDL3 s
 
 ```sh
 git clone https://github.com/ghazalialshafi/nimui && cd nimui
-tools/setup_deps.sh                       # fetches the pinned Pixie stack into ./deps
+nimble install --depsOnly                  # installs the pinned Pixie stack
 export SDL_LIB=/path/to/sdl3/lib          # native only (folder that contains libSDL3.so)
-LD_LIBRARY_PATH=$SDL_LIB nim c -d:release -r --noNimblePath examples/hello/hello.nim     # native window
-nim js -d:release --noNimblePath -o:hello.js examples/hello/hello.nim                    # browser
+LD_LIBRARY_PATH=$SDL_LIB nim c -d:release -r examples/hello/hello.nim                    # native window
+nim js -d:release -o:hello.js examples/hello/hello.nim                                   # browser
 ```
 
 The browser build only needs `hello.js` plus the `assets/` folder next to a page with
@@ -48,7 +48,7 @@ app.start()
 ```
 
 Install with `nimble install https://github.com/ghazalialshafi/nimui` (not yet tested against a registry install; inside a
-checkout, `tools/setup_deps.sh` fetches the pinned dependencies and `nim.cfg` finds them). The umbrella re-exports the
+checkout, `nimble install --depsOnly` installs the pinned dependencies). The umbrella re-exports the
 common core, components and containers; anything else is `import nimui/<path>` (e.g. `nimui/components/calendar`).
 Native builds need libSDL3 (see docs/USAGE.md); `nim js` uses the DOM backend. See `examples/minimal.nim`.
 

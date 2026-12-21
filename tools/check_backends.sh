@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 FAIL=0
 try() { # name, expect(ok|fail), grep-pattern-for-fail, nim args...
   local name=$1 expect=$2 pat=$3; shift 3
-  out=$(nim "$@" --noNimblePath --hints:off --warnings:off --threads:on -o:/tmp/backend_probe tools/backend_probe.nim 2>&1); rc=$?
+  out=$(nim "$@" --hints:off --warnings:off --threads:on -o:/tmp/backend_probe tools/backend_probe.nim 2>&1); rc=$?
   if [ "$expect" = ok ]; then
     if [ $rc -eq 0 ]; then echo "PASS  $name compiles"; else echo "FAIL  $name should compile"; echo "$out" | grep Error | head -2; FAIL=1; fi
   else

@@ -7,7 +7,7 @@ LIVE="test_widgets_live test_textfield_live test_inputs_live test_containers_liv
 ALL="$HEADLESS $LIVE"
 [ -n "$ONLY" ] && ALL="$ONLY"
 : > /tmp/results.txt; : > /tmp/builds.txt
-build(){ n=$1; if timeout -s KILL 400 nim c --noNimblePath --hints:off --warnings:off --threads:on -o:/tmp/$n tools/$n.nim >/tmp/build_$n.log 2>&1; then echo "$n OK" >> /tmp/builds.txt; else echo "$n BUILDFAIL" >> /tmp/builds.txt; fi; }
+build(){ n=$1; if timeout -s KILL 400 nim c --hints:off --warnings:off --threads:on -o:/tmp/$n tools/$n.nim >/tmp/build_$n.log 2>&1; then echo "$n OK" >> /tmp/builds.txt; else echo "$n BUILDFAIL" >> /tmp/builds.txt; fi; }
 export -f build
 printf '%s\n' $ALL | xargs -P 2 -I{} bash -c 'build {}'
 for n in $ALL; do

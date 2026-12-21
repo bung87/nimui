@@ -3,9 +3,9 @@
 ## Setup
 
 ```sh
-tools/setup_deps.sh        # pinned Pixie stack -> ./deps  (nim.cfg already points there)
+nimble install --depsOnly  # installs the pinned Pixie stack
 ```
-Compile apps with `--noNimblePath` (the repo's `nim.cfg` supplies the paths and `--mm:arc`). nimui is **not yet
+Dependencies are resolved from the Nimble package directory. nimui is **not yet
 installable as a nimble library**: put your app inside the repo (e.g. `examples/myapp/app.nim`) and import the toolkit with
 relative paths as the examples do.
 Native apps load `libSDL3` at run time; put its folder on `LD_LIBRARY_PATH` (the helper scripts use `$SDL_LIB`).
