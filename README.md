@@ -3,9 +3,7 @@
 A **Nim port of [HaxeUI](https://github.com/haxeui)**: describe your UI in XML, style it with CSS, and run the
 same application natively (SDL3 + [Pixie](https://github.com/treeform/pixie)) or in the browser (DOM).
 
-> **Work in progress — pre-release (v0.1.0-pre).** APIs, file layout and behaviour will change, some HaxeUI
-> features are missing or approximated, and it has only been tested on Linux x64. Expect rough edges and please
-> report them in the [issue tracker](https://github.com/ghazalialshafi/nimui/issues).
+> **Work in progress — pre-release (v0.1.0-pre).** APIs, file layout and behaviour may chance. Expect rough edges and please report them.
 
 ## What you get
 
@@ -33,8 +31,7 @@ nim js -d:release --noNimblePath -o:hello.js examples/hello/hello.nim           
 
 The browser build only needs `hello.js` plus the `assets/` folder next to a page with
 `<script src="hello.js"></script>`. To try everything, build the explorer
-(`tools/explorer/build_web.sh out/` → serve `out/`, needs [esbuild](https://esbuild.github.io)), or download the
-prebuilt `nimui-explorer-web.zip` from the Releases page.
+(`tools/explorer/build_web.sh out/` → serve `out/`, needs [esbuild](https://esbuild.github.io)).
 
 ## A taste
 
@@ -61,7 +58,7 @@ More in [docs/USAGE.md](docs/USAGE.md) (tables: editable cells and row headers i
 
 Native: bold needs a Foo-Bold.ttf next to Foo-Regular.ttf (Roboto ships both), no italic face, iframe is a placeholder, whole-window redraw while animating. Browser: dropdown list
 touch-scrolling is unverified on real devices. Not ported yet: animated-GIF view, atlas player, some filters,
-`selectable` text. See [docs/dev/HANDOFF_PROMPT.md](docs/dev/HANDOFF_PROMPT.md) for the detailed development log.
+`selectable` text.
 
 ## Credits & license
 
