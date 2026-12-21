@@ -261,3 +261,7 @@ method updateTooltipRenderer*(mgr: IToolTipManager, comp: RootRef, renderer: Roo
   let r = if renderer.isNil: nil else: cast[ItemRenderer](renderer)
   if ToolTipManager(mgr).toolTipOptions.hasKey(c):
     ToolTipManager(mgr).toolTipOptions[c].renderer = r
+
+proc setInstance*(m: ToolTipManager) =
+  gToolTipManagerInstance = m
+  gToolTipManager = m          # the IToolTipManager component_base talks to (nil resets it until the next instance())

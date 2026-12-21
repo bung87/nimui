@@ -168,3 +168,7 @@ proc resumeEvent*(self: Screen, `type`: string, nextFrame: bool = false) =
   else:
     let idx = self.pausedEvents.find(`type`)
     if idx != -1: self.pausedEvents.delete(idx)
+
+proc setInstance*(s: Screen) =
+  ## multi-window: the SDL platform swaps the per-window singletons (screen, focus, tooltips, ...) when it switches window
+  gScreenInstance = s

@@ -1,7 +1,7 @@
 ## A small dependency-free syntax highlighter producing TextSpans (see util/text_span, components/text_styling).
 ## Languages: "nim", "xml" (also html), "css", "json". Unknown languages give no spans.
 ## It is a lexer, not a parser: good enough for code viewers and simple editors, linear time, no allocation per token.
-import std/[strutils, sets]
+import std/strutils
 import ./text_span
 
 type
@@ -14,11 +14,27 @@ const
   darkTheme* = SyntaxTheme(keyword: 0xCC7832, typeName: 0xB5A1DC, str: 0x6A8759, comment: 0x808080, number: 0x6897BB,
                            tag: 0xE8BF6A, attribute: 0xBABABA, property: 0x9876AA, punct: -1, plain: -1)
 
-let nimKeywords = ["addr", "and", "as", "asm", "bind", "block", "break", "case", "cast", "concept", "const", "continue",
+const nimKeywordList = ["addr", "and", "as", "asm", "bind", "block", "break", "case", "cast", "concept", "const", "continue",
   "converter", "defer", "discard", "distinct", "div", "do", "elif", "else", "end", "enum", "except", "export", "finally",
   "for", "from", "func", "if", "import", "in", "include", "interface", "is", "isnot", "iterator", "let", "macro", "method",
   "mixin", "mod", "nil", "not", "notin", "object", "of", "or", "out", "proc", "ptr", "raise", "ref", "return", "shl", "shr",
-  "static", "template", "try", "tuple", "type", "using", "var", "when", "while", "xor", "yield", "true", "false"].toHashSet
+  "static", "template", "try", "tuple", "type", "using", "var", "when", "while", "xor", "yield", "true", "false"]
+
+proc buildKeywordIndex(): array[26, seq[string]] =
+  for k in nimKeywordList: result[ord(k[0]) - ord('a')].add k
+let nimKeywordsByLetter = buildKeywordIndex()
+
+proc isNimKeyword(s: string, a, b: int): bool =
+  ## s[a ..< b] is a keyword (no allocation: bucketed by first letter, compared in place)
+  let n = b - a
+  if n < 2 or n > 9 or s[a] notin {'a'..'z'}: return false
+  for k in nimKeywordsByLetter[ord(s[a]) - ord('a')]:
+    if k.len != n: continue
+    var same = true
+    for j in 1 ..< n:
+      if s[a + j] != k[j]: same = false; break
+    if same: return true
+  false
 
 type Lexer = object
   s: string
@@ -46,7 +62,10 @@ proc emit(l: var Lexer, startByte, startRune, color: int) =
 
 proc peek(l: Lexer, k = 0): char = (if l.i + k < l.s.len: l.s[l.i + k] else: '\0')
 proc startsWith(l: Lexer, t: string): bool =
-  l.i + t.len <= l.s.len and l.s.substr(l.i, l.i + t.len - 1) == t
+  if l.i + t.len > l.s.len: return false
+  for k in 0 ..< t.len:
+    if l.s[l.i + k] != t[k]: return false
+  true
 proc isIdStart(c: char): bool {.inline.} = c in {'a'..'z', 'A'..'Z', '_'} or ord(c) >= 0x80
 proc isIdChar(c: char): bool {.inline.} = isIdStart(c) or c in {'0'..'9'}
 
@@ -94,9 +113,8 @@ proc lexNim(l: var Lexer, th: SyntaxTheme) =
       l.scanNumber(); l.emit(b0, r0, th.number)
     elif isIdStart(c):
       while l.i < l.s.len and isIdChar(l.peek()): l.advance()
-      let w = l.s.substr(b0, l.i - 1)
-      if w in nimKeywords: l.emit(b0, r0, th.keyword)
-      elif w[0] in {'A'..'Z'}: l.emit(b0, r0, th.typeName)
+      if isNimKeyword(l.s, b0, l.i): l.emit(b0, r0, th.keyword)
+      elif l.s[b0] in {'A'..'Z'}: l.emit(b0, r0, th.typeName)
     else:
       l.advance()
 

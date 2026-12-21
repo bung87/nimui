@@ -20,6 +20,12 @@ import ../../input_impl
 import ../../toolkit_init
 
 import ../../../sdl3
+from ../../../focus/focus_manager import nil
+from ../../../tooltips/tooltip_manager import nil
+from ../../../containers/windows/window as uiwindow import nil
+from ../../../dragdrop/drag_manager import nil
+from ../../../navigation/navigation_manager import nil
+import ../../../core/component
 import ../../text_input_hooks
 import ../../file_dialog_hooks
 import std/tables
@@ -43,26 +49,58 @@ proc sdlFileDialogCallback(userdata: pointer, filelist: cstringArray, filter: ci
 
 
 type
-  AppImpl* = ref object of AppBase
-    window: Window
+  WinCtx = object
+    ## everything the toolkit keeps per window in singletons; swapped in when an event / frame belongs to that window
+    screen: Screen
+    focus: focus_manager.FocusManager
+    tips: tooltip_manager.ToolTipManager
+    winMgr: uiwindow.WindowManager
+    drag: drag_manager.DragManager
+    nav: navigation_manager.NavigationManager
+    dmg: DamageState
+
+  NativeWindow* = ref object
+    ## one OS window: SDL window + renderer + streaming texture + frame buffer + its own Screen and managers
+    win: Window
     renderer: Renderer
     texture: Texture
-    screenImage*: FrameBuffer
+    image: FrameBuffer
+    id: WindowID
+    ctx: WinCtx
+    app: AppImpl
+    graceFrames: int
+    lastRenderMs: float
+    forceRender: bool
+    closed*: bool
+    onCloseRequest*: proc(): bool {.closure.}   ## return false to keep the window open
+
+  AppImpl* = ref object of AppBase
+    wins: seq[NativeWindow]      ## wins[0] is the main window
+    cur: NativeWindow            ## the window whose context (screen(), focus, ...) is active
     running: bool
     uiScaleVal: float        # UI scale in use (display scale of the window's display, see computeUiScale)
     backgroundColor*: BackgroundColor
     cursors: array[SystemCursor.low .. SystemCursor.high, Cursor]
     currentCursor: string
-    graceFrames: int
-    lastRenderMs: float
-    forceRender*: bool
     renderCount*: int      ## frames actually rendered (dirty-flag loop)
     statRaster, statPresent: float   ## NIMUI_FRAMESTATS=1: accumulated ms in renderFrame / present
     statFrames: int
     statStart: float
 
+# the fields of the window being worked on, under their old names
+template window(self: AppImpl): untyped = self.cur.win
+template renderer(self: AppImpl): untyped = self.cur.renderer
+template texture(self: AppImpl): untyped = self.cur.texture
+template screenImage*(self: AppImpl): untyped = self.cur.image
+template graceFrames(self: AppImpl): untyped = self.cur.graceFrames
+template lastRenderMs(self: AppImpl): untyped = self.cur.lastRenderMs
+template forceRender*(self: AppImpl): untyped = self.cur.forceRender
+
 proc newAppImpl*(): AppImpl =
   result = AppImpl()
+  let main = NativeWindow(app: result)
+  result.cur = main
+  result.wins = @[main]
   result.events = newEventMap()
   result.options = newToolkitOptions()
   result.backgroundColor = defaultBackground()
@@ -169,6 +207,7 @@ method init*(self: AppImpl, onReady: proc() {.closure.}) =
   self.window = createWindow(titleStr.cstring, winW, winH, WINDOW_RESIZABLE or WINDOW_HIGH_PIXEL_DENSITY)
   if self.window.isNil:
     raise newException(IOError, "Failed to create SDL window: " & $getError())
+  self.cur.id = getWindowID(self.window)
   # NIMUI_RENDER_DRIVER=software|opengl|... picks the SDL renderer (frames are rasterised on the CPU, so "software" avoids loading a GL driver)
   let driver = getEnv("NIMUI_RENDER_DRIVER")
   self.renderer = createRenderer(self.window, if driver.len > 0: driver.cstring else: nil)
@@ -235,11 +274,129 @@ proc refreshScale(self: AppImpl) =
   self.onResize()
   if not self.options.onScaleChanged.isNil: self.options.onScaleChanged(old, nw)
 
+# ------------------------------------------------------------------ multiple windows
+proc captureCtx(): WinCtx =
+  WinCtx(screen: screen.instance(), focus: focus_manager.instance(), tips: tooltip_manager.instance(),
+         winMgr: uiwindow.instance(), drag: drag_manager.instance(), nav: navigation_manager.instance(),
+         dmg: damageState())
+
+proc restoreCtx(c: WinCtx) =
+  screen.setInstance(c.screen); focus_manager.setInstance(c.focus); tooltip_manager.setInstance(c.tips)
+  uiwindow.setInstance(c.winMgr); drag_manager.setInstance(c.drag); navigation_manager.setInstance(c.nav)
+  useDamageState(c.dmg)
+
+proc newCtx(): WinCtx =
+  ## a fresh Screen + managers for a new window (the current ones are put back afterwards)
+  let saved = captureCtx()
+  screen.setInstance(nil); focus_manager.setInstance(nil); tooltip_manager.setInstance(nil)
+  uiwindow.setInstance(nil); drag_manager.setInstance(nil); navigation_manager.setInstance(nil)
+  result = captureCtx()
+  result.dmg = newDamageState()
+  restoreCtx(saved)
+
+proc activate(self: AppImpl, nw: NativeWindow) =
+  ## make `nw` the window whose screen(), focus, tooltips ... the toolkit code sees
+  if nw == self.cur: return
+  self.cur.ctx = captureCtx()
+  restoreCtx(nw.ctx)
+  self.cur = nw
+
+proc windowById(self: AppImpl, id: WindowID): NativeWindow =
+  for w in self.wins:
+    if w.id == id: return w
+  nil
+
+proc mainWindow*(self: AppImpl): NativeWindow = self.wins[0]
+proc windows*(self: AppImpl): seq[NativeWindow] = self.wins
+proc currentWindow*(self: AppImpl): NativeWindow = self.cur
+
+proc withWindow*(self: AppImpl, nw: NativeWindow, body: proc() {.closure.}) =
+  ## run `body` with `nw` as the active window (screen.instance() is its screen, focus is its focus, ...)
+  let prev = self.cur
+  self.activate(nw)
+  try: body()
+  finally:
+    if prev in self.wins: self.activate(prev)
+
+proc windowScreen*(nw: NativeWindow): Screen =
+  if nw.app.cur == nw: screen.instance() else: nw.ctx.screen
+
+proc addComponent*(nw: NativeWindow, c: Component): Component =
+  ## add a root component to that window
+  var r: Component
+  nw.app.withWindow(nw, proc() = r = screen.instance().addComponent(c))
+  r
+
+proc windowId*(nw: NativeWindow): uint32 = uint32(nw.id)
+proc image*(nw: NativeWindow): FrameBuffer = nw.image
+proc title*(nw: NativeWindow): string = $getWindowTitle(nw.win)
+proc `title=`*(nw: NativeWindow, t: string) = discard setWindowTitle(nw.win, t.cstring)
+
+proc close*(nw: NativeWindow) =
+  ## closes the window (the main window: ends the app) once the current frame is done
+  if nw.app.wins.len > 0 and nw == nw.app.wins[0]: nw.app.running = false
+  else: nw.closed = true
+
+proc openWindow*(self: AppImpl, title: string, width, height: int,
+                 onReady: proc(w: NativeWindow) {.closure.} = nil): NativeWindow =
+  ## Opens another OS window with its own Screen, focus, tooltips and in-app window manager. Safe to call from event
+  ## handlers. `onReady` runs with the new window active; add its UI there (or later with `nw.addComponent`).
+  let prev = self.cur
+  let nw = NativeWindow(app: self)
+  nw.win = createWindow(title.cstring, cint(width), cint(height), WINDOW_RESIZABLE or WINDOW_HIGH_PIXEL_DENSITY)
+  if nw.win.isNil: raise newException(IOError, "Failed to create SDL window: " & $getError())
+  nw.id = getWindowID(nw.win)
+  let driver = getEnv("NIMUI_RENDER_DRIVER")
+  nw.renderer = createRenderer(nw.win, if driver.len > 0: driver.cstring else: nil)
+  if nw.renderer.isNil: raise newException(IOError, "Failed to create SDL renderer: " & $getError())
+  discard setRenderVSync(nw.renderer, 0)      # the main loop paces the frames; vsync per window would add up
+  nw.ctx = newCtx()
+  nw.graceFrames = 2
+  self.wins.add nw
+  self.activate(nw)
+  screen.instance().title = title
+  self.onResize()
+  if not onReady.isNil: onReady(nw)
+  if prev in self.wins: self.activate(prev)
+  nw
+
+proc destroyWindowNow(self: AppImpl, nw: NativeWindow) =
+  ## tear a (secondary) window down: dispose its UI in its own context, then free the SDL objects
+  if nw == self.wins[0]: return
+  self.activate(nw)
+  let scr = screen.instance()
+  let roots = scr.rootComponents          # a copy: removeComponent edits the list
+  for c in roots:
+    discard scr.removeComponent(c)
+    c.disposeComponent()
+  self.activate(self.wins[0])
+  if not nw.texture.isNil: destroyTexture(nw.texture); nw.texture = nil
+  if not nw.renderer.isNil: destroyRenderer(nw.renderer); nw.renderer = nil
+  if not nw.win.isNil: destroyWindow(nw.win); nw.win = nil
+  let i = self.wins.find(nw)
+  if i >= 0: self.wins.delete(i)
+
+proc eventWindowId(event: Event): WindowID =
+  case event.type
+  of EVENT_MOUSE_MOTION: event.motion.windowID
+  of EVENT_MOUSE_BUTTON_DOWN, EVENT_MOUSE_BUTTON_UP: event.button.windowID
+  of EVENT_MOUSE_WHEEL: event.wheel.windowID
+  of EVENT_KEY_DOWN, EVENT_KEY_UP: event.key.windowID
+  of EVENT_TEXT_INPUT: event.text.windowID
+  of EVENT_WINDOW_SHOWN .. EVENT_WINDOW_LAST: event.window.windowID
+  else: 0
+
 proc handleSdlEvent(self: AppImpl, event: var Event) =
   case event.type
-  of EVENT_QUIT, EVENT_WINDOW_CLOSE_REQUESTED:
-    # `onCloseRequest` can veto (return false), e.g. to keep a window with unsaved changes open
+  of EVENT_QUIT:
     if self.options.onCloseRequest.isNil or self.options.onCloseRequest(): self.running = false
+  of EVENT_WINDOW_CLOSE_REQUESTED:
+    # `onCloseRequest` can veto (return false), e.g. to keep a window with unsaved changes open
+    if self.cur == self.wins[0]:
+      if self.options.onCloseRequest.isNil or self.options.onCloseRequest(): self.running = false
+    elif self.cur.onCloseRequest.isNil or self.cur.onCloseRequest(): self.cur.closed = true
+  of EVENT_WINDOW_MOUSE_LEAVE:
+    handleMouseMove(-100000.0, -100000.0)      # hover states end when the pointer goes to another window
   of EVENT_MOUSE_MOTION:
     let (mx, my) = self.pixelPoint(event.motion.x, event.motion.y)
     handleMouseMove(mx, my)
@@ -273,21 +430,11 @@ proc handleSdlEvent(self: AppImpl, event: var Event) =
   of EVENT_WINDOW_EXPOSED, EVENT_WINDOW_RESTORED, EVENT_WINDOW_SHOWN:
     self.forceRender = true          # contents may have been lost: repaint and present everything
   of EVENT_WINDOW_DISPLAY_SCALE_CHANGED:
-    self.refreshScale()
+    if self.cur == self.wins[0]: self.refreshScale()
   else: discard
 
-proc frame*(self: AppImpl) =
-  ## one iteration: events -> timers/validation -> render -> present
-  var event: Event
-  while pollEvent(event):
-    markDirty()
-    self.handleSdlEvent(event)
-  pumpFileDialogResults()
-  let now = float(getTicks())
-  pumpFrame(now)
-  if gRenderDirty:
-    self.graceFrames = 2
-    gRenderDirty = false
+proc renderWindow(self: AppImpl, now: float) =
+  ## rasterise + present the active window when something may have changed
   if self.graceFrames > 0 or now - self.lastRenderMs > 500.0 or self.forceRender:
     if self.graceFrames > 0: dec self.graceFrames
     self.lastRenderMs = now
@@ -309,6 +456,33 @@ proc frame*(self: AppImpl) =
       let r = renderFrameDamage(self.screenImage, self.backgroundColor, full)
       if not r.skip: self.present(r.rects)
 
+proc frame*(self: AppImpl) =
+  ## one iteration: events -> timers/validation -> render -> present (every window)
+  var event: Event
+  while pollEvent(event):
+    markDirty()
+    let wid = eventWindowId(event)
+    if wid != 0:
+      let nw = self.windowById(wid)
+      if nw.isNil: continue            # an event for a window that is already gone
+      self.activate(nw)
+    self.handleSdlEvent(event)
+  self.activate(self.wins[0])          # timers, validation and file dialog results run in the main window's context
+  pumpFileDialogResults()
+  let now = float(getTicks())
+  pumpFrame(now)
+  if gRenderDirty:
+    for w in self.wins: w.graceFrames = 2
+    gRenderDirty = false
+  for w in self.wins:
+    self.activate(w)
+    self.renderWindow(now)
+  self.activate(self.wins[0])
+  var closing: seq[NativeWindow]
+  for w in self.wins:
+    if w.closed: closing.add w
+  for w in closing: self.destroyWindowNow(w)
+
 method start*(self: AppImpl) =
   while self.running:
     let t0 = getTicks()
@@ -325,6 +499,7 @@ method start*(self: AppImpl) =
 
 method exit*(self: AppImpl) =
   self.running = false
-  if not self.texture.isNil: destroyTexture(self.texture); self.texture = nil
-  if not self.renderer.isNil: destroyRenderer(self.renderer); self.renderer = nil
-  if not self.window.isNil: destroyWindow(self.window); self.window = nil
+  for w in self.wins:
+    if not w.texture.isNil: destroyTexture(w.texture); w.texture = nil
+    if not w.renderer.isNil: destroyRenderer(w.renderer); w.renderer = nil
+    if not w.win.isNil: destroyWindow(w.win); w.win = nil

@@ -124,6 +124,7 @@ type
     vscrollPos*, vscrollMax*, vscrollPageSize*, vscrollPageStep*: float
     vscrollNativeWheel*: bool
     styleSpans*: seq[TextSpan]       ## see util/text_span (syntax highlighting)
+    styleSpansRev*: int              ## bumped by setStyleSpans (backends rebuild their layer only when it changes)
     onScrollCallback*: proc() {.closure.}
     onChangedCallback*: proc() {.closure.}
 

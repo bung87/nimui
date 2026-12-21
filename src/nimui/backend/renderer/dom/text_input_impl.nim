@@ -39,62 +39,89 @@ proc normalizeText(text: string): string = text.replace("\\n", "\n")
 proc rgbCss(rgb: int): string =
   "rgb(" & $((rgb shr 16) and 0xFF) & "," & $((rgb shr 8) and 0xFF) & "," & $(rgb and 0xFF) & ")"
 
-proc htmlEsc(r: Rune, o: var string) =
-  case int(r)
-  of int('&'): o.add "&amp;"
-  of int('<'): o.add "&lt;"
-  of int('>'): o.add "&gt;"
-  else: o.add r.toUTF8
+{.emit: """
+var nimuiHlColors = {};
+function nimuiHlHex(c) { var h = nimuiHlColors[c]; if (!h) { h = nimuiHlColors[c] = '#' + ('000000' + c.toString(16)).slice(-6); } return h; }
+function nimuiHlEsc(s) {
+  if (s.indexOf('&') < 0 && s.indexOf('<') < 0 && s.indexOf('>') < 0) return s;
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+// text: JS string; f: flat spans [start, len, color, background, bold] * n (positions in characters / code points)
+function nimuiBuildHl(text, f) {
+  var astral = /[\ud800-\udfff]/.test(text);
+  var cps = astral ? Array.from(text) : null;
+  var n = astral ? cps.length : text.length;
+  var piece = astral ? function (a, b) { return cps.slice(a, b).join(''); } : function (a, b) { return text.slice(a, b); };
+  var out = [], pos = 0;
+  for (var i = 0; i + 4 < f.length; i += 5) {
+    var s = f[i], l = f[i + 1];
+    if (s < pos) { l -= pos - s; s = pos; }          // overlapping / negative start: clip
+    if (s >= n || l <= 0) continue;
+    if (s + l > n) l = n - s;
+    if (s > pos) out.push(nimuiHlEsc(piece(pos, s)));
+    var css = '';
+    if (f[i + 2] >= 0) css += 'color:' + nimuiHlHex(f[i + 2]) + ';';
+    if (f[i + 3] >= 0) css += 'background:' + nimuiHlHex(f[i + 3]) + ';';
+    if (f[i + 4]) css += 'font-weight:bold;';
+    var t = nimuiHlEsc(piece(s, s + l));
+    out.push(css ? '<span style="' + css + '">' + t + '</span>' : t);
+    pos = s + l;
+  }
+  if (pos < n) out.push(nimuiHlEsc(piece(pos, n)));
+  out.push('\u200b');                                // keeps a trailing empty line scrollable
+  return out.join('');
+}
+""".}
+proc buildHlHtml(text: cstring, flat: seq[int]): cstring {.importjs: "nimuiBuildHl(#, #)".}
 
-proc syncSpans(self: TextInput) =
-  ## styled spans: the textarea keeps the editing (caret, selection, input) with transparent text; a div behind it,
-  ## same font / box / wrapping / scroll position, paints the coloured runs
+proc ensureHl(self: TextInput): bool =
+  ## true when a coloured layer is wanted (spans set, multiline); creates it, or removes it when the spans are gone
   let tf = self.tf
   let el = tf.el
-  if el.isNil: return
-  let spans = self.inputData.styleSpans
-  if spans.len == 0 or not self.displayData.multiline:
+  if el.isNil: return false
+  if self.inputData.styleSpans.len == 0 or not self.displayData.multiline:
     if not tf.hl.isNil:
       tf.hl = nil
       removeClassJs(el, "nimui-hl")
       caretColorJs(el, "")
-    return
-  ensureSelectionStyle()
+    return false
   if tf.hl.isNil:
+    ensureSelectionStyle()
     let d = createEl("div")
     d.setCss("position:absolute;margin:0;padding:0;border:0;box-sizing:border-box;overflow:hidden;pointer-events:none;" &
              "white-space:pre-wrap;overflow-wrap:break-word;")
     tf.hl = d
-  addClassJs(el, "nimui-hl")
-  let base = if self.implColor >= 0: self.implColor else: 0
-  caretColorJs(el, cstring(rgbCss(base)))
+    addClassJs(el, "nimui-hl")
+    tf.hlBoxStale = true
+    tf.hlHtmlStale = true
+  true
+
+proc syncSpansBox(self: TextInput) =
+  ## font / box / colour of the layer: only when the style or the display changed (validateStyle / validateDisplay)
+  if not self.ensureHl(): return
+  let tf = self.tf
+  let el = tf.el
   let d = tf.hl
   for prop in ["font", "line-height", "text-align", "width", "height", "left", "top"]:
     d.setProp(cstring(prop), el.getPropJs(cstring(prop)))
+  let base = if self.implColor >= 0: self.implColor else: 0
   d.setProp("color", cstring(rgbCss(base)))
-  var html = ""
-  var k = 0
-  var ri = 0
-  var cur = -1                      # index of the span whose <span> is open, -1 none
-  for r in normalizeText(self.textVal).runes:
-    while k < spans.len and spans[k].start + spans[k].len <= ri: inc k
-    let now = if k < spans.len and spans[k].start <= ri: k else: -1
-    if now != cur:
-      if cur >= 0: html.add "</span>"
-      if now >= 0:
-        let sp = spans[now]
-        var css = ""
-        if sp.color >= 0: css.add "color:" & rgbCss(sp.color) & ";"
-        if sp.background >= 0: css.add "background:" & rgbCss(sp.background) & ";"
-        if sp.bold: css.add "font-weight:bold;"
-        html.add "<span style=\"" & css & "\">"
-      cur = now
-    htmlEsc(r, html)
-    inc ri
-  if cur >= 0: html.add "</span>"
-  html.add "\u200b"
-  setInnerHtml(d, cstring(html))
-  setScrollTopJs(d, scrollTopJs(el)); setScrollLeftJs(d, scrollLeftJs(el))
+  caretColorJs(el, cstring(rgbCss(base)))
+  tf.hlBoxStale = false
+
+proc syncSpansHtml(self: TextInput, textChanged: bool) =
+  ## the coloured runs: rebuilt only when the spans or the text changed
+  if not self.ensureHl(): return
+  let tf = self.tf
+  if tf.hlBoxStale: self.syncSpansBox()
+  if not (tf.hlHtmlStale or textChanged or tf.hlRev != self.inputData.styleSpansRev): return
+  tf.hlRev = self.inputData.styleSpansRev
+  tf.hlHtmlStale = false
+  var flat = newSeqOfCap[int](self.inputData.styleSpans.len * 5)
+  for sp in self.inputData.styleSpans:
+    flat.add sp.start; flat.add sp.len; flat.add sp.color; flat.add sp.background; flat.add (if sp.bold: 1 else: 0)
+  setInnerHtml(tf.hl, buildHlHtml(cstring(normalizeText(self.textVal)), flat))
+  setScrollTopJs(tf.hl, scrollTopJs(tf.el)); setScrollLeftJs(tf.hl, scrollLeftJs(tf.el))
 
 proc buildElement(self: TextInput) =
   ## (re)create the native element for the current single/multi-line mode
@@ -110,13 +137,15 @@ proc buildElement(self: TextInput) =
             "box-sizing:border-box;resize:none;overflow:hidden;pointer-events:auto;white-space:" &
             (if multi: "pre-wrap" else: "pre") & ";")
   tf.el = el
+  tf.lastText = ""
   if multi: installTouchScroll(el)
   let selfRef = self
   el.onJs("input", proc() =
     let v = $getValueJs(el)
     if v == selfRef.textVal: return
     selfRef.textVal = v
-    if not tf.hl.isNil: selfRef.syncSpans()      # typing: keep the coloured layer's text in step until the app recomputes the spans
+    tf.lastText = v
+    if not tf.hl.isNil: selfRef.syncSpansHtml(true)      # typing: keep the coloured layer's text in step until the app recomputes the spans
     if not selfRef.inputData.onChangedCallback.isNil: selfRef.inputData.onChangedCallback()
     for cb in tf.caretMovedCbs: cb())
   for ev in ["keyup", "click", "select"]:
@@ -147,11 +176,15 @@ method blur*(self: TextInput) =
 
 method validateData*(self: TextInput) =
   self.buildElement()
-  let v = normalizeText(self.textVal)
-  if $getValueJs(self.tf.el) != v: setValueJs(self.tf.el, cstring(v))
+  var textWasSet = false
+  if self.textVal != self.tf.lastText:        # cheap check first; the element value is only compared / set on a change
+    let v = normalizeText(self.textVal)
+    if $getValueJs(self.tf.el) != v: setValueJs(self.tf.el, cstring(v)); textWasSet = true
+    self.tf.lastText = self.textVal
   setScrollLeftJs(self.tf.el, self.inputData.hscrollPos)
   setScrollTopJs(self.tf.el, self.inputData.vscrollPos)
-  self.syncSpans()
+  self.syncSpansHtml(textWasSet)
+  if not self.tf.hl.isNil: setScrollTopJs(self.tf.hl, self.inputData.vscrollPos)
 
 method validateStyle*(self: TextInput): bool =
   if self.textStyleVal.isNil: return false
@@ -179,7 +212,8 @@ method validateStyle*(self: TextInput): bool =
   el.setProp("text-align", cstring(align))
   if self.inputData.readOnly: el.setAttr("readonly", "readonly") else: el.removeAttribute("readonly")
   el.setAttr("type", if self.displayData.multiline: "text" else: (if self.inputData.password: "password" else: "text"))
-  self.syncSpans()
+  self.tf.hlBoxStale = true
+  self.syncSpansBox()
 
 method validateDisplay*(self: TextInput) =
   self.buildElement()
@@ -189,7 +223,8 @@ method validateDisplay*(self: TextInput) =
   el.setProp("left", cstring($self.leftVal & "px"))
   el.setProp("top", cstring($(self.topVal + 1) & "px"))
   el.setProp("overflow", if self.displayData.multiline and self.displayData.wordWrap: "hidden" else: "hidden")
-  self.syncSpans()
+  self.tf.hlBoxStale = true
+  self.syncSpansBox()
 
 method measureText*(self: TextInput) =
   if self.implFontCss.len == 0: self.implFontCss = cssFont(self)

@@ -23,6 +23,12 @@ type
 
 proc initMessageBoxBase*(self: MessageBoxBase, message: string, titleText: string, msgType: MessageBoxType) =
   self.initDialogBase()
+  let selfRef = self
+  # initDialogBase bypasses newDialog(), so wire the dialogClosed -> onClosedCallback
+  # bridge here; otherwise messageBox() callbacks would never run.
+  self.registerEvent(EventDialogClosed, proc(e: DialogEvent) =
+    if not selfRef.onClosedCallback.isNil:
+      selfRef.onClosedCallback(e.button))
   self.title = titleText
   self.boxTypeVal = msgType
 

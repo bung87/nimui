@@ -14,6 +14,7 @@ proc setStyleSpans*(c: Component, spans: seq[TextSpan]) =
   let ti = c.getTextInput()
   if ti.isNil: return
   ti.inputData.styleSpans = spans
+  inc ti.inputData.styleSpansRev
   ti.invalidateComponent(InvalidationFlag.Data)
 
 proc clearStyleSpans*(c: Component) = c.setStyleSpans(@[])

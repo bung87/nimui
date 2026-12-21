@@ -41,15 +41,23 @@ type
     empty*: bool
     rects*: seq[Rect4]          ## disjoint-ish rectangles to re-render (usually 1..4)
 
+type
+  DamageState* = ref object     ## per window (multi-window: the platform swaps it with the rest of the window context)
+    stamp: int
+    prev: seq[PaintSig]
+    invalidAll: bool
+
+proc newDamageState*(): DamageState = DamageState(invalidAll: true)
+
 var
-  gStamp = 0
-  gPrev: seq[PaintSig]
-  gInvalidAll = true
+  gS = newDamageState()
   gDisabled = getEnv("NIMUI_FULLREDRAW").len > 0
   gCheck* = getEnv("NIMUI_DAMAGE_CHECK").len > 0
   gStats*: tuple[frames, skipped, partial, full: int, area: int]
 
-proc invalidateAllPaint*() = gInvalidAll = true
+proc invalidateAllPaint*() = gS.invalidAll = true
+proc damageState*(): DamageState = gS
+proc useDamageState*(s: DamageState) = gS = s
 
 proc isVolatile(c: Component): bool =
   if not c.textInput.isNil: return true
@@ -154,7 +162,7 @@ proc walk(c: Component, idx: int, sw, sh: float, a: var Acc) =
   var nums: array[25, float]
   nums.fill(c, x, y, idx)
   let s = c.sigOf()
-  s.stamp = gStamp
+  s.stamp = gS.stamp
   a.seen.add s
   let r = c.paintRect()
   if not s.same(c, nums):
@@ -171,7 +179,7 @@ proc walk(c: Component, idx: int, sw, sh: float, a: var Acc) =
 
 proc computeDamage*(target: pixie.Image): Damage =
   ## compares the tree with what was painted last time; the caller renders `result`
-  inc gStamp
+  inc gS.stamp
   let sw = float(target.width); let sh = float(target.height)
   var a: Acc
   var ri = 0
@@ -179,13 +187,13 @@ proc computeDamage*(target: pixie.Image): Damage =
     walk(root, ri, sw, sh, a)
     inc ri
   # signatures that were drawn last frame and are not any more: removed, hidden, scrolled out of the window
-  for s in gPrev:
-    if s.stamp != gStamp and s.valid:
+  for s in gS.prev:
+    if s.stamp != gS.stamp and s.valid:
       a.add s.rect
       s.valid = false
-  gPrev = a.seen
-  if gInvalidAll or gDisabled:
-    gInvalidAll = false
+  gS.prev = a.seen
+  if gS.invalidAll or gDisabled:
+    gS.invalidAll = false
     return Damage(full: true)
   if a.rects.len == 0: return Damage(empty: true)
   a.rects.consolidate()

@@ -386,8 +386,9 @@ proc registerButtonEvents*(self: Button) =
       if not e.buttonDown or not b.evDown: b.addClass(":hover", true, b.recursiveStyling)
       else: b.addClass(":down", true, b.recursiveStyling)
     b.evOut = proc(e: MouseEvent) =
-      if b.toggle and b.selected: return
-      if not b.remainPressed: b.removeClass(":down", true, b.recursiveStyling)
+      # :down is kept for a selected toggle button (that is its pressed look), but :hover
+      # must always track the pointer or it sticks to menubar buttons after switching menus
+      if not (b.toggle and b.selected) and not b.remainPressed: b.removeClass(":down", true, b.recursiveStyling)
       b.removeClass(":hover", true, b.recursiveStyling)
     b.evDownFn = proc(e: MouseEvent) = b.btnOnMouseDown(e)
     b.evUp = proc(e: MouseEvent) = b.btnOnMouseUp(e)

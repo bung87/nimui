@@ -59,7 +59,11 @@ proc showMenu(self: MenuBarEvents, index: int, force: bool = false) =
   if self.currentMenu == menu: return
   menu.menuBar = self.bar
   for button in b.buttons:
-    if button != target: button.selected = false
+    if button != target:
+      button.selected = false
+      # toggle buttons skip :hover removal in their MouseOut handler while selected,
+      # so deselecting alone leaves a stale :hover behind
+      button.removeClass(":hover", true, button.recursiveStyling)
   target.selected = true
   self.hideCurrentMenu(force)
   menu.menuEvents.button = target
@@ -135,6 +139,9 @@ proc hideCurrentMenu(self: MenuBarEvents, force: bool = false) =
   self.currentMenu.unregisterEvent(EventMenuSelected, self.menuSelectedCb)
   self.currentMenu.hide()
   self.currentButton.selected = false
+  # keep :hover only while the pointer is actually over the button (see showMenu)
+  if not self.currentButton.hitTest(mx, my):
+    self.currentButton.removeClass(":hover", true, self.currentButton.recursiveStyling)
   self.currentButton = nil
   self.currentMenu = nil
 

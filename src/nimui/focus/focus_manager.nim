@@ -47,6 +47,8 @@ proc unapplyFocus(self: FocusManager, c: Component) =
     if a.enabled: a.unapply(c)
 
 proc focus*(self: FocusManager): Component {.inline.} =
+  if not self.currentFocus.isNil and self.currentFocus.isDisposed:
+    self.currentFocus = nil
   self.currentFocus
 
 proc `focus=`*(self: FocusManager, value: Component) =
@@ -54,11 +56,11 @@ proc `focus=`*(self: FocusManager, value: Component) =
     return
 
   let old = self.currentFocus
-  if not old.isNil:
+  if not old.isNil and not old.isDisposed:
     self.unapplyFocus(old)
 
   self.currentFocus = value
-  if not old.isNil and not onUnfocus.isNil:
+  if not old.isNil and not old.isDisposed and not onUnfocus.isNil:
     onUnfocus(old)
   if not self.currentFocus.isNil:
     let root = self.currentFocus.rootComponent()
@@ -103,3 +105,5 @@ proc focusPrev*(self: FocusManager): Component =
   let prevIdx = if curIdx <= 0: list.len - 1 else: curIdx - 1
   self.focus = list[prevIdx]
   self.focus
+
+proc setInstance*(m: FocusManager) = gFocusManagerInstance = m

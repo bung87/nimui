@@ -538,3 +538,5 @@ proc newWindow*(titleText: string = "Window"): Window =
     let b = WindowMinimizedBehaviour(); b.initBehaviour(c); b)
   result.behaviours.applyDefaults()
   if titleText.len > 0: result.title = titleText
+
+proc setInstance*(m: WindowManager) = gWindowManager = m

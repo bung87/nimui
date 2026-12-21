@@ -142,3 +142,5 @@ proc onScreenMouseUp(self: DragManager, e: MouseEvent) =
   screen.instance().unregisterEvent(EventMouseUp, self.upCb)
   screen.instance().unregisterEvent(EventMouseMove, self.checkCb)
   screen.instance().unregisterEvent(EventMouseMove, self.dragCb)
+
+proc setInstance*(m: DragManager) = gDragManagerInstance = m

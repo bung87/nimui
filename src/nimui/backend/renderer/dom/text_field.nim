@@ -6,6 +6,9 @@ type
   TextField* = ref object of RootObj
     el*: Element            ## the native <input> / <textarea>
     hl*: Element            ## coloured text layer behind a transparent-text textarea (styled spans), nil without spans
+    hlRev*: int             ## styleSpansRev the layer's html was built from
+    hlBoxStale*, hlHtmlStale*: bool
+    lastText*: string       ## the text last pushed into the element (skips the O(n) value comparison when unchanged)
     multiline*: bool
     password*: bool
     textChangedCbs*: seq[proc(text: string) {.closure.}]

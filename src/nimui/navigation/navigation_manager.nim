@@ -208,3 +208,5 @@ proc reset*(self: NavigationManager) =
   self.registeredRoutes = @[]
   self.preservedViews.clear()
   self.currentFullPath = ""
+
+proc setInstance*(m: NavigationManager) = gNavigationManagerInstance = m

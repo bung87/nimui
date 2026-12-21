@@ -55,7 +55,7 @@ checkout, `tools/setup_deps.sh` fetches the pinned dependencies and `nim.cfg` fi
 common core, components and containers; anything else is `import nimui/<path>` (e.g. `nimui/components/calendar`).
 Native builds need libSDL3 (see docs/USAGE.md); `nim js` uses the DOM backend. See `examples/minimal.nim`.
 
-More in [docs/USAGE.md](docs/USAGE.md) (tables: editable cells and row headers in [docs/TABLES.md](docs/TABLES.md); syntax highlighting in [docs/TEXT_STYLING.md](docs/TEXT_STYLING.md)); how it is built in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+More in [docs/USAGE.md](docs/USAGE.md) (tables: editable cells and row headers in [docs/TABLES.md](docs/TABLES.md); syntax highlighting in [docs/TEXT_STYLING.md](docs/TEXT_STYLING.md); several native windows in [docs/MULTIWINDOW.md](docs/MULTIWINDOW.md)); how it is built in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Known limitations
 
