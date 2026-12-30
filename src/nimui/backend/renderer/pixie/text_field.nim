@@ -8,6 +8,9 @@ import std/[unicode, times, math, strutils]
 import pixie
 import ../../text_input_hooks
 import ./pixie_text
+when defined(nimuiHarfTtf):
+  import harfnim
+  import ./harfnim_text
 import ../../../util/text_span
 
 const
@@ -56,6 +59,9 @@ type
     passwordVal, multilineVal, wordWrapVal, autoHeightVal, readOnlyVal: bool
     typeface*: Typeface
     boldTypeface*: Typeface            ## optional bold face (bold spans); width metrics stay those of the regular face
+    when defined(nimuiHarfTtf):
+      harfShaper: harfnim.ShaperFont
+      harfBoldShaper: harfnim.ShaperFont
     spans*: seq[TextSpan]              ## styled runs (see util/text_span), positions are text indices
     fontSizeVal: int
     pfont: pixie.Font
@@ -77,17 +83,32 @@ var
   allFields: seq[TextField]
 
 # ------------------------------------------------------------------ font helpers
-proc hasFont*(self: TextField): bool = not self.pfont.isNil
+proc useHarf(self: TextField): bool {.inline.} =
+  when defined(nimuiHarfTtf):
+    not self.harfShaper.isNil
+  else:
+    false
+
+proc hasFont*(self: TextField): bool =
+  when defined(nimuiHarfTtf):
+    if not self.harfShaper.isNil: return true
+  result = not self.pfont.isNil
 
 proc fontHeight*(self: TextField): float =
+  when defined(nimuiHarfTtf):
+    if not self.harfShaper.isNil:
+      return harfnimFontHeightPx(self.harfShaper, float(self.fontSizeVal))
   if self.pfont.isNil: 0.0 else: float(fontHeightPx(self.typeface, float(self.fontSizeVal)))
 
 proc charAdvance(self: TextField, r: Rune): float =
+  when defined(nimuiHarfTtf):
+    if not self.harfShaper.isNil:
+      return harfnimRuneAdvancePx(self.harfShaper, float(self.fontSizeVal), r)
   float(self.typeface.getAdvance(r) * self.pfont.scale)
 
 proc widthOfCharacters*(self: TextField, line: seq[Rune], start, len: int): float =
   ## Kha Font.widthOfCharacters: sum of advances of line[start ..< start+len]
-  if self.pfont.isNil: return 0
+  if not self.hasFont(): return 0
   let e = min(line.len, start + len)
   var i = max(0, start)
   while i < e:
@@ -98,17 +119,41 @@ proc runesToString(r: openArray[Rune]): string =
   for x in r: result.add x.toUTF8
 
 proc rebuildFont(self: TextField) =
+  when defined(nimuiHarfTtf):
+    if not self.harfShaper.isNil:
+      self.pfont = nil
+      self.pfontBold = nil
+      return
   if self.typeface.isNil: self.pfont = nil
   else: self.pfont = kravurFont(self.typeface, float(self.fontSizeVal))
   self.pfontBold = if self.boldTypeface.isNil: nil else: kravurFont(self.boldTypeface, float(self.fontSizeVal))
 
+when defined(nimuiHarfTtf):
+  proc `harfFont=`*(self: TextField, sh: harfnim.ShaperFont)
+  proc `harfBoldFont=`*(self: TextField, sh: harfnim.ShaperFont)
+
 proc `boldFont=`*(self: TextField, tf: Typeface) =
+  when defined(nimuiHarfTtf):
+    if not self.harfShaper.isNil:
+      self.harfBoldShaper = self.harfShaper
+      return
   if tf == self.boldTypeface: return
   self.boldTypeface = tf; self.rebuildFont()
 
 # ------------------------------------------------------------------ forward decls
 proc recalc(self: TextField)
 proc scrollToCaret*(self: TextField)
+
+when defined(nimuiHarfTtf):
+  proc `harfFont=`*(self: TextField, sh: harfnim.ShaperFont) =
+    self.harfShaper = sh
+    self.pfont = nil
+    self.typeface = nil
+    self.harfBoldShaper = sh
+    self.rebuildFont(); self.recalc()
+
+  proc `harfBoldFont=`*(self: TextField, sh: harfnim.ShaperFont) =
+    self.harfBoldShaper = sh
 
 proc notifyTextChanged(self: TextField) =
   let s = $self.textRunes.runesToString()
@@ -172,6 +217,10 @@ proc `fontSize=`*(self: TextField, v: int) =
   self.fontSizeVal = v; self.rebuildFont(); self.recalc()
 
 proc `font=`*(self: TextField, tf: Typeface) =
+  when defined(nimuiHarfTtf):
+    if not self.harfShaper.isNil:
+      self.harfShaper = default(harfnim.ShaperFont)
+      self.harfBoldShaper = default(harfnim.ShaperFont)
   if tf == self.typeface: return
   self.typeface = tf; self.rebuildFont(); self.recalc()
 
@@ -244,7 +293,7 @@ proc setSelection*(self: TextField, startIdx, endIdx: int) =
 proc splitLines(self: TextField) =
   self.lines = @[]
   self.lineStarts = @[]
-  if self.pfont.isNil: return
+  if not self.hasFont(): return
   let n = self.textRunes.len
   proc slice(self: TextField, a, b: int): seq[Rune] =
     if b <= a: @[] else: self.textRunes[a ..< b]
@@ -292,7 +341,7 @@ proc splitLines(self: TextField) =
 
 proc recalc(self: TextField) =
   self.splitLines()
-  if self.autoHeightVal and not self.pfont.isNil:
+  if self.autoHeightVal and self.hasFont():
     self.height = self.requiredHeight()
 
 proc `text=`*(self: TextField, value: string) =
@@ -364,7 +413,7 @@ proc ensureRowVisible(self: TextField, row: int) =
   else: self.scrollTop = row - mv + 1
 
 proc scrollToCaret*(self: TextField) =
-  if self.pfont.isNil or self.caret.row < 0: return
+  if not self.hasFont() or self.caret.row < 0: return
   self.ensureRowVisible(self.caret.row)
   if self.lines.len < self.maxVisibleLines(): self.scrollTop = 0
   if self.scrollTop < 0: self.scrollTop = 0
@@ -650,7 +699,7 @@ proc focus*(self: TextField) = self.onFocus()
 proc blur*(self: TextField) = self.onBlur()
 
 proc mouseDownAt*(self: TextField, x, y: float) =
-  if self.pfont.isNil or not self.inBounds(x, y): return
+  if not self.hasFont() or not self.inBounds(x, y): return
   let localX = x - self.left + self.scrollLeft
   let localY = y - self.top
   self.resetSelection()
@@ -668,7 +717,7 @@ proc mouseDownAt*(self: TextField, x, y: float) =
 proc mouseUpAt*(self: TextField) = self.mouseDown = false
 
 proc mouseMoveTo*(self: TextField, x, yIn: float) =
-  if self.pfont.isNil or not self.mouseDown or not self.isActive: return
+  if not self.hasFont() or not self.mouseDown or not self.isActive: return
   var y = yIn
   if not self.inBounds(x, y):
     if y < self.top and self.scrollTop == 0: y = self.top
@@ -726,6 +775,12 @@ proc drawChars(self: TextField, img: pixie.Image, line: seq[Rune], start, len: i
   let e = min(line.len, start + len)
   let s = runesToString(line[start ..< e])
   if s.len == 0: return
+  when defined(nimuiHarfTtf):
+    if self.useHarf():
+      let sh = if bold and not self.harfBoldShaper.isNil: self.harfBoldShaper else: self.harfShaper
+      harfnimDrawLineToImage(img, sh, float(self.fontSizeVal), s, float32(x), float32(y), c)
+      return
+  if self.pfont.isNil: return
   let f = if bold and not self.pfontBold.isNil: self.pfontBold else: self.pfont
   f.paint = c
   let arr = f.typeset(s, bounds = vec2(1e6'f32, float32(self.fontHeight())), wrap = false)
@@ -772,7 +827,7 @@ proc drawStyled(self: TextField, img: pixie.Image, line: seq[Rune], row, start, 
     col = runEnd
 
 proc render*(self: TextField, target: pixie.Image, opacity: float = 1.0) =
-  if self.pfont.isNil: return
+  if not self.hasFont(): return
   self.lastRenderStamp = epochTime()
   let x0 = int(round(self.left)); let y0 = int(round(self.top))
   let w = int(round(self.widthVal)); let h = int(round(self.heightVal))

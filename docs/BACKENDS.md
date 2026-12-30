@@ -134,11 +134,14 @@ nim c -d:nimuiHarfTtf ...
 
 Scope and fallbacks:
 
-- Only TrueType `glyf`/`loca` faces use HarfNim. CFF (`OTTO`) faces keep `harfnimFace` nil and render through the
-  existing Pixie `Typeface` path unchanged.
-- `FontData.typeface` is still loaded so `TextField`/`TextInput` editing, caret and selection metrics keep using the
-  existing Pixie text pipeline; only `TextDisplay` is switched by the flag.
-- Shapes LTR runs with HarfNim's default features (kerning, ligatures) and draws with `drawHintedGlyph` (default
+- Only TrueType `glyf`/`loca` faces use HarfNim. Those faces load **only** `FontData.harfnimFace` (Pixie `Typeface`
+  is skipped entirely so font bytes, tables and Pixie `glyphPaths` are not loaded twice). CFF (`OTTO`) faces keep
+  `harfnimFace` nil, load Pixie `Typeface` instead and render through the existing Pixie path unchanged.
+- Both `TextDisplay` (labels, buttons, table cells, alignment, wrapping) and `TextField`/`TextInput` (editing width,
+  caret/selection positions, styled runs, drawing) route through HarfNim on TrueType faces. For custom drawing
+  (charts, etc.) use `drawFontTextLine(img, fontData, emSizePx, text, x, centerY, color, align)` in `pixie_text.nim`,
+  which dispatches to HarfNim or Pixie automatically for the loaded `FontData`.
+- Shapes runs with HarfNim's default features (kerning, ligatures) and draws with `drawHintedGlyph` (default
   `smLight` target) at 26.6 fixed-point pixel coordinates. Memory use stays bounded by HarfNim's FIFO outline caches
   plus the label-level `TextRenderCache`.
 

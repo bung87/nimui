@@ -6,6 +6,9 @@ import pixie
 import ../src/nimui/core/component
 import ../src/nimui/core/screen
 import ../src/nimui/components/label
+import ../src/nimui/components/text_field
+from ../src/nimui/backend/renderer/pixie/text_field import fontHeight, widthOfCharacters
+import std/unicode
 import ../src/nimui/runtime_component_builder
 import ../src/nimui/backend/toolkit_init
 import ../src/nimui/backend/screen_impl
@@ -43,7 +46,11 @@ if cffPath.len == 0:
   if fileExists(pf): cffPath = pf
 
 let cjkInfo = loadInfo(cjkRegular)
-check "font loads", not cjkInfo.data.isNil and not cjkInfo.data.typeface.isNil, cjkRegular
+when defined(nimuiHarfTtf):
+  check "font loads (harfnim face, no Pixie Typeface needed)", not cjkInfo.data.isNil and hasHarfnimFont(cjkInfo.data), cjkRegular
+  check "TrueType skips Pixie Typeface load", cjkInfo.data.isNil or cjkInfo.data.typeface.isNil
+else:
+  check "font loads (Pixie typeface)", not cjkInfo.data.isNil and not cjkInfo.data.typeface.isNil, cjkRegular
 
 when defined(nimuiHarfTtf):
   check "TrueType font uses harfnim", hasHarfnimFont(cjkInfo.data)
@@ -64,6 +71,7 @@ let root = fromString("<vbox width=\"640\" height=\"360\" style=\"padding:12px;b
   ";font-size:22px;color:#111111;\"/>" &
   "<label id=\"bold\" text=\"粗体测试 SemiBold 600\" width=\"560\" style=\"font-name:" & cjkCssPath &
   ";font-size:22px;font-weight:600;color:#111111;\"/>" &
+  "<textfield id=\"tf\" text=\"harf input 测试 123\" width=\"300\" height=\"32\" style=\"font-name:" & cjkCssPath & ";font-size:16px;color:#111111;\"/>" &
   "<label id=\"wrap\" text=\"The quick brown fox jumps over the lazy dog and wraps onto lines\" width=\"220\" style=\"font-size:18px;color:#111111;\"/>" &
   cffCss &
   "</vbox>")
@@ -88,6 +96,13 @@ var darkPixels = 0
 for p in img.data:
   if p.a > 200 and p.r < 120 and p.g < 120 and p.b < 120: inc darkPixels
 check "rendered glyph ink pixels present", darkPixels > 1500, $darkPixels
+let tfLabel = findComponent[TextField](root, "tf")
+check "textfield present", not tfLabel.isNil
+when defined(nimuiHarfTtf):
+  if not tfLabel.isNil:
+    let core = tfLabel.getTextInput().tf
+    check "textfield uses harfnim font", fontHeight(core) > 0 and widthOfCharacters(core, "测试".toRunes, 0, 2) > 0,
+      $core.fontHeight()
 
 echo "failures: ", failures
 quit(if failures == 0: 0 else: 1)

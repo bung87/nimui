@@ -49,10 +49,16 @@ method validateDisplay*(self: TextDisplay) =
   if self.widthVal == 0 and self.textWidthVal > 0: self.widthVal = self.textWidthVal
   if self.heightVal == 0 and self.textHeightVal > 0: self.heightVal = self.textHeightVal
 
+proc hasTextFace(self: TextBase, f: pixie.Font): bool {.inline.} =
+  if not f.isNil: return true
+  when defined(nimuiHarfTtf):
+    if hasHarfnimFont(self.implFont): return true
+  result = false
+
 method measureText*(self: TextDisplay) =
   let f = self.fontFor()
   let fh = self.lineHeightPx(f)
-  if self.textVal.len == 0 or f.isNil:
+  if self.textVal.len == 0 or not self.hasTextFace(f):
     self.textWidthVal = 0
     self.textHeightVal = fh
     return
@@ -158,7 +164,7 @@ proc renderDirect(self: TextDisplay, f: pixie.Font, target: pixie.Image, x, y: f
 method renderTo*(self: TextDisplay, target: pixie.Image, x, y: float, opacity: float = 1.0) =
   if self.lines.len == 0: return
   let f = self.fontFor()
-  if f.isNil: return
+  if not self.hasTextFace(f): return
   let fh = self.lineHeightPx(f)
   let ox = floor(x).int; let oy = floor(y).int
   let fx = float32(x - float(ox)); let fy = float32(y - float(oy))

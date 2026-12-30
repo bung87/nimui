@@ -5,7 +5,11 @@
 ## so we convert to keep text metrics identical to HaxeUI-Kha.
 
 import std/[math, unicode]
+import vmath
 import pixie
+import ./font_data
+when defined(nimuiHarfTtf):
+  import ./harfnim_text
 
 proc pixelHeightScale*(tf: Typeface): float32 =
   ## font-units -> pixels so that (ascent - descent) == size
@@ -33,3 +37,24 @@ proc fontHeight*(f: Font, size: float): float =
 proc textWidthPx*(f: Font, text: string): float =
   if f.isNil or text.len == 0: return 0
   float(f.layoutBounds(text).x)
+
+proc drawFontTextLine*(img: pixie.Image, fd: FontData, emSizePx: float, text: string, x, centerY: float32,
+                       col: pixie.Color, align: string = "left") =
+  ## Draws one line vertically centred on `centerY` for an explicit em pixel size `emSizePx` using the font
+  ## engine active for `fd` (HarfNim when `-d:nimuiHarfTtf` and TrueType, otherwise Pixie).
+  ## `align` is "left"/"center"/"right".
+  if img.isNil or text.len == 0: return
+  when defined(nimuiHarfTtf):
+    if hasHarfnimFont(fd):
+      harfnimDrawCenteredLine(img, fd.harfnimFace, emSizePx, text, x, centerY, col, align)
+      return
+  if fd.isNil or fd.typeface.isNil: return
+  let f = newFont(fd.typeface)
+  f.size = float32(emSizePx)
+  f.paint = col
+  var tx = x
+  if align != "left":
+    let w = float32(textWidthPx(f, text))
+    if align == "center": tx -= w * 0.5'f32 else: tx -= w
+  let ty = centerY - round((f.typeface.ascent - f.typeface.descent) / 2 * f.scale)
+  img.fillText(f, text, translate(vec2(tx, ty)), hAlign = LeftAlign)

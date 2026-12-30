@@ -88,11 +88,14 @@ proc isGenericMono(resourceId: string): bool =
 const defaultFontId = "styles/default/Roboto-Regular.ttf"
 
 proc loadFontBytes(bytes: string): FontData =
+  when defined(nimuiHarfTtf):
+    # TrueType faces are served entirely by HarfNim: skip loading Pixie's Typeface (and its `buf`/glyph cache).
+    result = FontData(name: "", pointSize: 14.0)
+    attachHarfnimFont(result, bytes)
+    if hasHarfnimFont(result): return result
   try:
     let tf = if bytes.len >= 4 and bytes[0 .. 3] == "OTTO": parseOtf(bytes) else: parseTtf(bytes)
     result = newFontData("", tf)
-    when defined(nimuiHarfTtf):
-      attachHarfnimFont(result, bytes)
   except PixieError, IOError, ValueError:
     result = nil
 
