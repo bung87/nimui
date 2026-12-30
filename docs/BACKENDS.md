@@ -84,6 +84,8 @@ node tools/js/run.js file://$PWD/web/index.html shot.png 800 600   # screenshot 
 * **Images** are served as files (`<page dir>/assets/...`, override with `window.nimuiAssetBase`). Only the pixel size of
   every theme PNG is embedded (read from the file header at compile time), so image info stays synchronous like on
   native. Use `-d:nimuiEmbedImages` to inline the bytes instead (blob URLs). CSS/properties/xml resources are always embedded.
+
+
 * **Fonts**: the default theme font is Roboto (SIL OFL 1.1, `assets/styles/default/Roboto-Regular.ttf` and `Roboto-Bold.ttf`).
   Native loads the files; the DOM backend registers them as web fonts (family `Roboto`, weights 400/700). A font resource id
   maps to a CSS family (`roboto*` -> Roboto, `arial*` -> Arial/Helvetica/Liberation Sans, `mono*` -> Consolas/DejaVu Sans Mono...).
@@ -111,3 +113,40 @@ node tools/js/run.js file://$PWD/web/index.html shot.png 800 600   # screenshot 
 * Per-component painting order is DOM order (style, image, text, children); pixie batches by layer, so exotic overlaps can differ.
 * Paste into non-native text fields is not wired (native inputs handle paste themselves).
 * Bundle: ~2.9 MB minified / ~410 KB gzipped (the whole widget set is linked).
+
+---
+
+## Optional HarfNim TrueType text path (`-d:nimuiHarfTtf`)
+
+`-d:nimuiHarfTtf` routes `TextDisplay` (labels, button text, table cells, etc.) measurement and drawing through
+[`harfnim`](https://github.com/nimbase/harfnim), a pure-Nim HarfBuzz text shaper with TrueType outline decoding and
+TrueType bytecode/automatic hinting. Outlines are filled into the same Pixie raster target, so the existing
+`TextRenderCache` label bitmap cache still applies.
+
+Install the optional dependency and compile with the flag:
+
+```sh
+nimble install "https://github.com/nimbase/harfnim#0.4.0"
+nim c -d:nimuiHarfTtf ...
+# or via nimble features:
+# nimble install nimui[harfnim]  (then compile your app with -d:nimuiHarfTtf)
+```
+
+Scope and fallbacks:
+
+- Only TrueType `glyf`/`loca` faces use HarfNim. CFF (`OTTO`) faces keep `harfnimFace` nil and render through the
+  existing Pixie `Typeface` path unchanged.
+- `FontData.typeface` is still loaded so `TextField`/`TextInput` editing, caret and selection metrics keep using the
+  existing Pixie text pipeline; only `TextDisplay` is switched by the flag.
+- Shapes LTR runs with HarfNim's default features (kerning, ligatures) and draws with `drawHintedGlyph` (default
+  `smLight` target) at 26.6 fixed-point pixel coordinates. Memory use stays bounded by HarfNim's FIFO outline caches
+  plus the label-level `TextRenderCache`.
+
+Headless check (runs with or without `-d:nimuiHarfTtf`):
+
+```sh
+nim c --threads:on -o:/tmp/test_harf_ttf tools/test_harf_ttf.nim
+DYLD_LIBRARY_PATH=/path/to/sdl3/lib /tmp/test_harf_ttf /tmp/harf_ttf.png
+nim c --threads:on -d:nimuiHarfTtf -o:/tmp/test_harf_ttf_harf tools/test_harf_ttf.nim   # add harfnim/thetos --path if not installed via nimble
+/tmp/test_harf_ttf_harf /tmp/harf_ttf_harf.png
+```
