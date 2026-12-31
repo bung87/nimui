@@ -16,6 +16,10 @@ requires "zippy == 0.10.20"
 requires "nimsimd == 1.3.2"
 requires "crunchy == 0.1.11"
 
+feature "harfnim":
+  ## Optional pure-Nim HarfBuzz/TrueType outline backend for TextDisplay (`-d:nimuiHarfTtf`).
+  requires "https://github.com/nimbase/harfnim >= 0.4.0"
+
 task test, "run the headless + live regression suite (needs SDL3 and Xvfb for the live tests)":
   exec "bash tools/runall.sh"
 

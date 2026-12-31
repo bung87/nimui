@@ -8,6 +8,8 @@ import ../../../assets/font_info
 import ./assets_base
 import ./image_data
 import ./font_data
+when defined(nimuiHarfTtf):
+  import ./harfnim_text
 import ../../embedded_assets
 import ../../../styles/composite_style_sheet   # styleScale
 export assets_base
@@ -86,11 +88,16 @@ proc isGenericMono(resourceId: string): bool =
 const defaultFontId = "styles/default/Roboto-Regular.ttf"
 
 proc loadFontBytes(bytes: string): FontData =
+  when defined(nimuiHarfTtf):
+    # TrueType faces are served entirely by HarfNim: skip loading Pixie's Typeface (and its `buf`/glyph cache).
+    result = FontData(name: "", pointSize: 14.0)
+    attachHarfnimFont(result, bytes)
+    if hasHarfnimFont(result): return result
   try:
     let tf = if bytes.len >= 4 and bytes[0 .. 3] == "OTTO": parseOtf(bytes) else: parseTtf(bytes)
-    newFontData("", tf)
+    result = newFontData("", tf)
   except PixieError, IOError, ValueError:
-    nil
+    result = nil
 
 proc boldSiblingId(resourceId: string): string =
   ## "styles/default/Roboto-Regular.ttf" -> "styles/default/Roboto-Bold.ttf" ("" when the name has no Regular part)

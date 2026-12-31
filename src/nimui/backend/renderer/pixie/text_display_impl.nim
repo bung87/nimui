@@ -7,12 +7,29 @@ import ../../../styles/style
 import ../../text_base
 import ./font_data
 import ./pixie_text
+when defined(nimuiHarfTtf):
+  import ./harfnim_text
 
 const toolkitScale = 1.0
 
 proc fontFor(self: TextBase): pixie.Font =
   if self.implFont.isNil or self.implFont.typeface.isNil: return nil
   kravurFont(self.implFont.typeface, float(int(self.implFontSize)))
+
+proc lineHeightPx(self: TextBase, f: pixie.Font): float =
+  when defined(nimuiHarfTtf):
+    if hasHarfnimFont(self.implFont):
+      return harfnimFontHeightPx(self.implFont.harfnimFace, float(int(self.implFontSize)))
+  if f.isNil: return 0.0
+  result = fontHeight(f, float(int(self.implFontSize)))
+
+proc lineWidthPx(self: TextBase, f: pixie.Font, s: string): float =
+  if s.len == 0: return 0.0
+  when defined(nimuiHarfTtf):
+    if hasHarfnimFont(self.implFont):
+      return harfnimLineWidthPx(self.implFont.harfnimFace, float(int(self.implFontSize)), s)
+  if f.isNil: return 0.0
+  result = textWidthPx(f, s)
 
 method validateStyle*(self: TextDisplay): bool =
   if self.textStyleVal.isNil: return false
@@ -32,17 +49,23 @@ method validateDisplay*(self: TextDisplay) =
   if self.widthVal == 0 and self.textWidthVal > 0: self.widthVal = self.textWidthVal
   if self.heightVal == 0 and self.textHeightVal > 0: self.heightVal = self.textHeightVal
 
+proc hasTextFace(self: TextBase, f: pixie.Font): bool {.inline.} =
+  if not f.isNil: return true
+  when defined(nimuiHarfTtf):
+    if hasHarfnimFont(self.implFont): return true
+  result = false
+
 method measureText*(self: TextDisplay) =
   let f = self.fontFor()
-  let fh = if f.isNil: 0.0 else: fontHeight(f, float(int(self.implFontSize)))
-  if self.textVal.len == 0 or f.isNil:
+  let fh = self.lineHeightPx(f)
+  if self.textVal.len == 0 or not self.hasTextFace(f):
     self.textWidthVal = 0
     self.textHeightVal = fh
     return
   if not self.displayData.wordWrap:
     self.lines = self.textVal.split('\n')
     var widest = 0.0
-    for line in self.lines: widest = max(widest, textWidthPx(f, line))
+    for line in self.lines: widest = max(widest, self.lineWidthPx(f, line))
     self.textWidthVal = round(widest + 1)
     self.textHeightVal = round(fh * float(self.lines.len))
     if int(self.textWidthVal) mod 2 != 0: self.textWidthVal += 1
@@ -50,7 +73,7 @@ method measureText*(self: TextDisplay) =
     return
   if self.widthVal <= 0:
     self.lines = @[self.textVal]
-    self.textWidthVal = textWidthPx(f, self.textVal)
+    self.textWidthVal = self.lineWidthPx(f, self.textVal)
     self.textHeightVal = fh
     return
   let maxWidth = self.widthVal * toolkitScale
@@ -58,18 +81,18 @@ method measureText*(self: TextDisplay) =
   var biggest = 0.0
   for rawLine in self.textVal.split('\n'):
     var line = rawLine
-    var tw = textWidthPx(f, line)
+    var tw = self.lineWidthPx(f, line)
     if tw > maxWidth:
       var words = line.split(' ')           # used as a deque: pop front / push front
       while words.len > 0:
         line = words[0]; words.delete(0)
-        tw = textWidthPx(f, line)
+        tw = self.lineWidthPx(f, line)
         biggest = max(biggest, tw)
         var hasNext = words.len > 0
         var nextWord = if hasNext: words[0] else: ""
         if hasNext: words.delete(0)
         while hasNext:
-          tw = textWidthPx(f, line & " " & nextWord)
+          tw = self.lineWidthPx(f, line & " " & nextWord)
           if tw > maxWidth: break
           biggest = max(biggest, tw)
           line &= " " & nextWord
@@ -111,8 +134,22 @@ type
 const textMargin = 4         # room for glyph overhang around the text box
 
 proc renderDirect(self: TextDisplay, f: pixie.Font, target: pixie.Image, x, y: float, opacity: float) =
+  let fh = self.lineHeightPx(f)
+  when defined(nimuiHarfTtf):
+    if hasHarfnimFont(self.implFont):
+      let ctx = newContext(target)
+      ctx.fillStyle = pixieColor(self.implColor, opacity)
+      var hty = float32(y + self.topVal)
+      for line in self.lines:
+        var htx = float32(x)
+        case self.implTextAlign
+        of "center": htx += float32((self.widthVal - self.textWidthVal) * toolkitScale) / 2.0'f32
+        of "right": htx += float32(self.widthVal - self.textWidthVal)
+        else: htx += float32(self.leftVal)
+        harfnimDrawLine(ctx, self.implFont.harfnimFace, float(int(self.implFontSize)), line, htx, hty)
+        hty += float32(fh)
+      return
   f.paint = pixieColor(self.implColor, opacity)
-  let fh = fontHeight(f, float(int(self.implFontSize)))
   var ty = y + self.topVal
   for line in self.lines:
     var tx = x
@@ -127,8 +164,8 @@ proc renderDirect(self: TextDisplay, f: pixie.Font, target: pixie.Image, x, y: f
 method renderTo*(self: TextDisplay, target: pixie.Image, x, y: float, opacity: float = 1.0) =
   if self.lines.len == 0: return
   let f = self.fontFor()
-  if f.isNil: return
-  let fh = fontHeight(f, float(int(self.implFontSize)))
+  if not self.hasTextFace(f): return
+  let fh = self.lineHeightPx(f)
   let ox = floor(x).int; let oy = floor(y).int
   let fx = float32(x - float(ox)); let fy = float32(y - float(oy))
   var c = if self.renderCache.isNil: nil else: TextRenderCache(self.renderCache)
@@ -141,7 +178,7 @@ method renderTo*(self: TextDisplay, target: pixie.Image, x, y: float, opacity: f
       self.renderCache = c
     # image box: widest line + margins, all lines
     var maxW = 0.0
-    for line in self.lines: maxW = max(maxW, textWidthPx(f, line))
+    for line in self.lines: maxW = max(maxW, self.lineWidthPx(f, line))
     let w = int(ceil(max(maxW, (self.widthVal * toolkitScale))))  + 2 * textMargin + 2
     let h = int(ceil(fh * float(self.lines.len) + abs(self.topVal))) + 2 * textMargin + 2
     var iw = w + abs(int(self.leftVal)) + int(abs(self.widthVal - self.textWidthVal) * toolkitScale)

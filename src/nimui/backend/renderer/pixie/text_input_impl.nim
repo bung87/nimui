@@ -8,6 +8,8 @@ import ../../text_base
 import ./font_data
 import ./pixie_text
 import ./text_field
+when defined(nimuiHarfTtf):
+  import ./harfnim_text
 import ../../text_input_hooks
 import ../../text_display_impl     # pixieColor
 
@@ -59,11 +61,22 @@ method validateStyle*(self: TextInput): bool =
     result = true
   if not self.fontInfo.data.isNil:
     let face = self.fontInfo.data.pick(st.fontBold.get(false))
-    if face != self.implFont:
-      self.implFont = face
-      self.tf.font = self.implFont.typeface
-      self.tf.boldFont = (if self.fontInfo.data.bold.isNil: nil else: self.fontInfo.data.bold.typeface)
-      result = true
+    when defined(nimuiHarfTtf):
+      if face != self.implFont or hasHarfnimFont(self.implFont):
+        self.implFont = face
+        if hasHarfnimFont(self.implFont):
+          self.tf.harfFont = self.implFont.harfnimFace
+          self.tf.harfBoldFont = (if hasHarfnimFont(self.fontInfo.data.bold): self.fontInfo.data.bold.harfnimFace else: self.implFont.harfnimFace)
+        elif not self.implFont.typeface.isNil:
+          self.tf.font = self.implFont.typeface
+          self.tf.boldFont = (if self.fontInfo.data.bold.isNil: nil else: self.fontInfo.data.bold.typeface)
+        result = true
+    else:
+      if face != self.implFont:
+        self.implFont = face
+        self.tf.font = self.implFont.typeface
+        self.tf.boldFont = (if self.fontInfo.data.bold.isNil: nil else: self.fontInfo.data.bold.typeface)
+        result = true
   if st.color.isSome and self.implColor != st.color.get():
     self.implColor = st.color.get()
     self.tf.textColor = intToColor(self.implColor)
